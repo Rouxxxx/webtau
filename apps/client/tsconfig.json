@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
+  "compilerOptions": {
+    // Browser globals (window, document, fetch, ...)
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    // JSX without importing React in every file
+    "jsx": "react-jsx"
+  }
+}
