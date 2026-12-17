@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "clean": "rimraf apps/client/dist apps/server/dist packages/shared/dist packages/engine/dist node_modules/.vite",
     "build": "pnpm -r run build",
     "test": "pnpm -r run test",
     "typecheck": "pnpm -r run typecheck",
@@ -22,6 +23,7 @@
   "packageManager": "pnpm@12.29.0",
   "type": "module",
   "devDependencies": {
+    "rimraf": "^6.1.5",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
