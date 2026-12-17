@@ -6,6 +6,8 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     // Opts INTO node globals (process, Buffer, ...) — the counterpart to base's "types": []
-    "types": ["node"]
+    "types": ["node"],
+    "outDir": "dist",
+    "rootDir": "src"
   }
 }

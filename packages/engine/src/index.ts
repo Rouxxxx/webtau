@@ -1,3 +1,1 @@
-import { TEST } from "@webtau/shared";
-
-export const itest: number = TEST;
+export * from "./state.ts";

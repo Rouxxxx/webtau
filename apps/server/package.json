@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.12",
     "@types/ws": "^8.18.2",
     "tsx": "^4.23.16"
   }
