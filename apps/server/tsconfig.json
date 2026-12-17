@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
+  "compilerOptions": {
+    // Match Node's real ESM resolution rules — typecheck what Node will do at runtime
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    // Opts INTO node globals (process, Buffer, ...) — the counterpart to base's "types": []
+    "types": ["node"],
+    "outDir": "dist",
+    "rootDir": "src"
+  }
+}
