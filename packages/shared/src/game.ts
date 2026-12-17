@@ -21,6 +21,9 @@ export type Spectators = readonly Spectator[];
 export const PHASES = ["lobby", "playing", "ended"] as const;
 export type Phase = (typeof PHASES)[number];
 
+// Rng type : hold the seed for the whole game
+export type Rng = () => number;
+
 export type GameState =
     | { readonly phase: "lobby"; readonly players: Record<Turn, Player | null>; readonly spectators : Spectators }
     | { readonly phase: "playing"; readonly players: Record<Turn, Player>; readonly spectators : Spectators; readonly board: Board; readonly deck: Deck; readonly turn: Turn }
