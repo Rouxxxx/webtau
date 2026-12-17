@@ -1,10 +1,10 @@
-import type { Slot } from "./cards.ts";
+import type { Card, Slot } from "./cards.ts";
 import type { Player, Spectator } from "./user.ts";
 
 // Portau's board has 1 slot per card ranking, so 13
 // Deck holds all
 export type Board = readonly [Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot];
-export type Deck = readonly Slot[];
+export type Deck = readonly Card[];
 
 // Portau is turn-based, users play one by one
 export const TURNS = ["player1", "player2"] as const;
@@ -26,8 +26,8 @@ export type Rng = () => number;
 
 export type GameState =
     | { readonly phase: "lobby"; readonly players: Record<Turn, Player | null>; readonly spectators : Spectators }
-    | { readonly phase: "playing"; readonly players: Record<Turn, Player>; readonly spectators : Spectators; readonly board: Board; readonly deck: Deck; readonly turn: Turn }
-    | { readonly phase: "ended"; readonly players: Record<Turn, Player>; readonly spectators : Spectators; readonly board: Board; readonly deck: Deck; readonly turn: Turn }
+    | { readonly phase: "playing"; readonly players: Record<Turn, Player>; readonly spectators : Spectators; readonly board: Board; readonly deck: Deck; readonly turn: Turn; readonly rng : Rng }
+    | { readonly phase: "ended"; readonly players: Record<Turn, Player>; readonly spectators : Spectators; readonly board: Board; readonly deck: Deck; readonly turn: Turn; readonly rng : Rng }
 
 // Game errors, subject to change
 export type GameError =
@@ -38,3 +38,8 @@ export type GameError =
     | { kind: "tradeLimitReached" }
     | { kind: "noPlayableCards" }
     | { kind: "boardFull" }
+    | { kind: "deckEmpty" }
+
+export function gameError(kind: GameError["kind"]): GameError {
+    return { kind } as GameError;
+}

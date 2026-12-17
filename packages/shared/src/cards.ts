@@ -1,7 +1,9 @@
 // Card ranks are similar as any card-game
 // 1 - 10 , J , Q , K
 // To this we add jokers, rank-less
-export type Rank = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
+export const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] as const;
+export type Rank = typeof RANKS[number];
+
 export type Card = { readonly suit: Suit; readonly rank: Rank } | { readonly suit: Suit };
 
 // Suits in portau are suns, moons, blooms, cores
