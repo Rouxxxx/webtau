@@ -1,6 +1,5 @@
 import type { Slot } from "./cards.ts";
 import type { Player, Spectator } from "./user.ts";
-import { assertNever } from "./utils.ts";
 
 // Portau's board has 1 slot per card ranking, so 13
 // Deck holds all
