@@ -36,10 +36,10 @@ export type GameError =
     | { kind: "cardNotInHand" }
     | { kind: "slotOccupied" }
     | { kind: "tradeLimitReached" }
-    | { kind: "noPlayableCards" }
     | { kind: "boardFull" }
     | { kind: "deckEmpty" }
-
-export function gameError(kind: GameError["kind"]): GameError {
-    return { kind } as GameError;
-}
+    | { kind: "outOfBoard" }
+    | { kind: "mismatchCardSlot" }
+    | { kind: "notPlayableCard" }
+    | { kind: "placeJokerOnTaken" }
+    | { kind: "placeSuitOnSuit" }
