@@ -2,8 +2,10 @@ import type { Card, Slot } from "./cards.ts";
 import type { Player, Spectator } from "./user.ts";
 
 // Portau's board has 1 slot per card ranking, so 13
-// Deck holds all
+// Deck holds all cards, 14x4 = 56 cards
+export const BOARD_SIZE : number = 13;
 export type Board = readonly [Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot, Slot];
+export const DECK_START_SIZE : number = 56;
 export type Deck = readonly Card[];
 
 // Portau is turn-based, users play one by one
@@ -24,15 +26,19 @@ export type Phase = (typeof PHASES)[number];
 // Rng type : hold the seed for the whole game
 export type Rng = () => number;
 
+export type Players = Record<Turn, Player>
+// When game is during lobby, players can join / leave
+export type PlayersNullable = Record<Turn, Player | null>
+
 export type GameState =
-    | { readonly phase: "lobby"; readonly players: Record<Turn, Player | null>; readonly spectators : Spectators }
-    | { readonly phase: "playing"; readonly players: Record<Turn, Player>; readonly spectators : Spectators; readonly board: Board; readonly deck: Deck; readonly turn: Turn; readonly rng : Rng }
-    | { readonly phase: "ended"; readonly players: Record<Turn, Player>; readonly spectators : Spectators; readonly board: Board; readonly deck: Deck; readonly turn: Turn; readonly rng : Rng }
+    | { readonly phase: "lobby";    readonly players:   PlayersNullable;    readonly spectators : Spectators }
+    | { readonly phase: "playing";  readonly players:   Players;            readonly spectators : Spectators; readonly board: Board; readonly deck: Deck; readonly turn: Turn; readonly gameSeed : number, readonly tradesThisTurn : number; }
+    | { readonly phase: "ended";    readonly players:   Players;            readonly spectators : Spectators; readonly board: Board; readonly deck: Deck; readonly turn: Turn; readonly gameSeed : number }
 
 // Game errors, subject to change
 export type GameError =
     | { kind: "spectatorPlay" }
-    | { kind: "notYourTurn" }
+    | { kind: "notPlayerTurn" }
     | { kind: "cardNotInHand" }
     | { kind: "slotOccupied" }
     | { kind: "tradeLimitReached" }
@@ -43,3 +49,21 @@ export type GameError =
     | { kind: "notPlayableCard" }
     | { kind: "placeJokerOnTaken" }
     | { kind: "placeSuitOnSuit" }
+    | { kind: "gameNotLobby" }
+    | { kind: "gameNotPlaying" }
+    | { kind: "playersFull" }
+    | { kind: "playersNotFull" }
+    | { kind: "gameAlreadyStarted" }
+    | { kind: "emptyHandAccess" }
+    | { kind: "userNotFound" }
+    | { kind: "playerNotFound" }
+    | { kind: "spectatorNotFound" }
+    | { kind: "userAlreadyInGame" }
+    | { kind: "userNotInGame" }
+    | { kind: "playerLeaveActiveGame" }
+    | { kind: "indexOutOfHand" }
+    | { kind: "cannotTrade" }
+    | { kind: "cannotDiscard" }
+    | { kind: "stealWithJoker" }
+    | { kind: "stealNotJoker" }
+    | { kind: "thisShouldntHappen" }
