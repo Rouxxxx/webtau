@@ -1,12 +1,9 @@
 import Fastify from "fastify";
+import routes from "./http/routes/index.ts";
 
-const app = Fastify({
-    logger: true
-});
+const app = Fastify({logger: true});
+await app.register(routes);
 
-app.get("/", async () => {
-    return { message: "Hello webtau" };
-});
 app.setNotFoundHandler(async (_req, reply) => {
     reply.code(404).send({ error: "not_found" });
 });
@@ -14,7 +11,7 @@ app.setNotFoundHandler(async (_req, reply) => {
 const start = async () => {
     try {
         await app.listen({
-            port: 3000,
+            port: 3001,
             host: "0.0.0.0"
         });
     } catch (error) {
