@@ -3,6 +3,7 @@ import type { Rng } from '@webtau/shared';
 
 // We use mulberry32 for simple seeded
 // https://github.com/cprosche/mulberry32
+// TODO : change to cryptographic randomization
 export function seed(seed: number): Rng {
     return () => {
         let t = seed += 0x6D2B79F5;
