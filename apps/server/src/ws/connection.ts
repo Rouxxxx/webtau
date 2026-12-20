@@ -1,8 +1,9 @@
 import type{ ClientAction, ClientMessage, User } from "@webtau/shared";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import  WebSocket from "ws";
 import { handleClientAction, type ServerResponse } from "../rooms/handleClientMessage.ts";
 import { resolveSession } from "../rooms/session.ts";
+import { checkRoomID } from "../rooms/singleRoom.ts";
 
 const clients = new Set<WebSocket>();
 
@@ -58,8 +59,18 @@ function verifyClientMessage(messageObject : unknown) : string | null {
     }
 }
 
+// Prehandler checking if room running matches URL
+async function rejectBadURL(req: FastifyRequest, reply: FastifyReply) {
+    const { roomId } = req.params as { roomId: string };
+
+    if (!checkRoomID(roomId)) {
+        return reply.code(404).send({status: "ko",error: "room_not_found"});
+    }
+}
+
+
 export default async function wsConnectionRoutes(app: FastifyInstance) {
-    app.get("/ws/:roomId", { websocket: true }, (socket, req) => {
+    app.get("/ws/:roomId", { websocket: true, preHandler: rejectBadURL }, (socket, req) => {
         addClient(socket);
 
         socket.send(JSON.stringify({ status: "ok", message: "Connected" }));
