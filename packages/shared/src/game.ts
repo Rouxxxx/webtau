@@ -37,6 +37,8 @@ export type GameState =
 
 // Game errors, subject to change
 export type GameError =
+    | { kind: "unrecognizedAction" }
+    | { kind: "malformedRequest" }
     | { kind: "spectatorPlay" }
     | { kind: "notPlayerTurn" }
     | { kind: "cardNotInHand" }
@@ -55,6 +57,7 @@ export type GameError =
     | { kind: "playersNotFull" }
     | { kind: "gameAlreadyStarted" }
     | { kind: "emptyHandAccess" }
+    | { kind: "userNotExist" }
     | { kind: "userNotFound" }
     | { kind: "playerNotFound" }
     | { kind: "spectatorNotFound" }

@@ -11,8 +11,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/websocket": "^11.3.8",
     "@webtau/engine": "workspace:*",
     "@webtau/shared": "workspace:*",
+    "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
     "ioredis": "^6.2.0",
     "jsonwebtoken": "^9.0.3",
