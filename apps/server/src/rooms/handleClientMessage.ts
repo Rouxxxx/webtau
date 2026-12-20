@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createSession } from "./session.ts";
 
 export type ServerResponse =
-    | { readonly type: "hello", state: GameState, uid: string, sessionToken: string }
+    | { readonly type: "hello", state: GameState, uid: string, sessionToken: string | null }
     | { readonly type: "success", state: GameState }
     | { readonly type: "error", readonly error: GameError }
     | { readonly type: "gameStart", state: GameState }
@@ -29,9 +29,14 @@ function sendCommandToEngine(message: ClientAction, user: User): CommandResult {
     return submitAction(gameAction, user);
 }
 
-export function createUser(action: ClientAction, state: GameState) : ServerResponse {
+
+export function createUserIfNull(action: ClientAction, state: GameState, user: User | null) : ServerResponse {
     if (action.type !== "hello") return { type: "error", error: gameError("malformedRequest")};
     if (action.displayName === "" || action.displayName == null) return { type: "error", error: gameError("malformedRequest")};
+
+    // User reconnects to app
+    if (user !== null) return { type: "hello", state: state, uid: user.userId, sessionToken: null };
+
     const uid : string = randomUUID();
     const sessionToken : string = createSession(uid, action.displayName);
     return { type: "hello", state: state, uid: uid, sessionToken: sessionToken };
@@ -41,7 +46,7 @@ export function handleClientAction(action: ClientAction, user: User | null) : Se
     const beforeMessageState : GameState | null = getGamestate();
     if (beforeMessageState === null) return { type: "error", error: gameError("thisShouldntHappen") }
 
-    if (action.type === "hello") return createUser(action, beforeMessageState);
+    if (action.type === "hello") return createUserIfNull(action, beforeMessageState, user);
 
     // User cannot be null if not hello request
     if (user == null) return { type: "error", error: gameError("userNotExist") };
