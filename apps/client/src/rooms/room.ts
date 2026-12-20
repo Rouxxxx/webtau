@@ -19,6 +19,10 @@ export function useRoom(roomID: string | null) {
     const [state, setState] = useState<GameState | null>(null);
     const [role, setRole] = useState<ClientRole>({type: "none"});
 
+    useEffect(() => {
+        if (uid !== null && state !== null) setRole(findRole(uid, state));
+    }, [uid, state]);
+
     // Connect to the room
     useEffect(() => {
         if (!roomID) {
@@ -57,11 +61,7 @@ export function useRoom(roomID: string | null) {
             }
 
             // Update game state when provided by the server
-            if (message.state !== undefined) {
-                setState(message.state);
-            }
-
-            if (uid !== null && state !== null) setRole(findRole(uid, state));
+            if (message.state !== undefined) setState(message.state);
         };
 
         ws.onerror = () => {
@@ -99,7 +99,7 @@ export function useRoom(roomID: string | null) {
         const message: ClientMessage = {sessionToken: sessionToken, clientAction: action}
         ws.send(JSON.stringify(message));
         return true;
-    }, []);
+    }, [sessionToken]);
 
     return { status, joinStatus, state, role, rejected: joinStatus === "rejected", sendMessage };
 }
