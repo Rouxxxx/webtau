@@ -1,6 +1,11 @@
 import Fastify from "fastify";
-import routes from "./http/routes/index.ts";
 import websocket from "@fastify/websocket";
+
+import dotenv from "dotenv";
+dotenv.config({ path: ".env" });
+
+// Import routes after dotenv
+const routes = (await import("./http/routes/index.ts")).default;
 
 const app = Fastify({logger: true});
 await app.register(websocket);
