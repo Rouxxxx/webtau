@@ -6,6 +6,7 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     // JSX without importing React in every file
     "jsx": "react-jsx",
-    "noEmit": true
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
   }
 }
