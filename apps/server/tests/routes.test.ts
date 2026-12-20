@@ -5,6 +5,7 @@ dotenv.config({ path: ".env" });
 import { buildApp } from "../src/app.ts";
 import { AddressInfo } from "ws";
 import WebSocket from "ws";
+import { ServerResponse } from "../src/rooms/handleClientMessage.ts";
 
 describe('defaults', () => {
     let app : FastifyInstance;
@@ -89,7 +90,7 @@ describe('ws', () => {
     let address : AddressInfo;
 
     beforeAll(async () => { 
-        app = await buildApp();
+        app = await buildApp(false);
         await app.listen({port: 0, host: "127.0.0.1"})
         address = app.server.address() as AddressInfo;
     });
@@ -120,5 +121,57 @@ describe('ws', () => {
             ws.once("error", reject);
         });
         expect(ws.readyState).toBe(WebSocket.OPEN);
+    });
+
+    // If reconnect, server shouldnt send a new user but keep the old one
+    it('ws /ws/roomID room exist try reconnect', async () => {
+        const createResponse = await app.inject({method: "POST", url: "/admin/room/create", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
+        expect(createResponse.statusCode).toBe(201);
+        const roomUID: string = createResponse.json().message;
+        expect(createResponse.json()).toEqual({status: "ok", message: roomUID});
+
+        const roomAddress : string = `ws://${address.address}:${address.port}/ws/${roomUID}`
+        const ws = new WebSocket(roomAddress);
+        
+        await new Promise<void>((resolve, reject) => {
+            ws.once("open", resolve);
+            ws.once("error", reject);
+        });
+        expect(ws.readyState).toBe(WebSocket.OPEN);
+
+        // Send message and wait for response
+        const responsePromise = new Promise<string>((resolve, reject) => {
+            ws.once("message", (data) => resolve(data.toString()));
+            ws.once("error", reject);
+        });
+        
+        ws.send(JSON.stringify({
+            "sessionToken": null,
+            "clientAction": {
+                "type": "hello",
+                "displayName": "Player1"
+            }
+        }));
+
+        let response = await responsePromise;
+        let serverResponse = JSON.parse(response);
+        const uid : string = serverResponse.uid;
+        const sessionToken : string = serverResponse.sessionToken;
+
+        ws.send(JSON.stringify({
+            "sessionToken": sessionToken,
+            "clientAction": {
+                "type": "hello",
+                "displayName": "Player1"
+            }
+        }));
+        response = await responsePromise;
+        serverResponse = JSON.parse(response);
+
+        const newUID : string = serverResponse.uid;
+        const newSessionToken : string = serverResponse.sessionToken;
+
+        expect(sessionToken).toEqual(newSessionToken);
+        expect(uid).toEqual(newUID);
     });
 });
