@@ -37,6 +37,7 @@ export type GameState =
 
 // Game errors, subject to change
 export type GameError =
+    | { kind: "unrecognizedAction" }
     | { kind: "spectatorPlay" }
     | { kind: "notPlayerTurn" }
     | { kind: "cardNotInHand" }
