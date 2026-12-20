@@ -1,7 +1,7 @@
-import type{ ClientAction, ClientMessage, User } from "@webtau/shared";
+import type { ClientAction, ClientMessage, User, ServerMessage } from "@webtau/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import  WebSocket from "ws";
-import { handleClientAction, type ServerResponse } from "../rooms/handleClientMessage.ts";
+import { handleClientAction } from "../rooms/handleClientMessage.ts";
 import { resolveSession } from "../rooms/session.ts";
 import { checkRoomID } from "../rooms/singleRoom.ts";
 
@@ -94,16 +94,16 @@ export default async function wsConnectionRoutes(app: FastifyInstance) {
             }
 
             const user : User | null = resolveSession(message.sessionToken);
-            const serverResponse : ServerResponse = handleClientAction(message.clientAction, user);
-            switch (serverResponse.type) {
-                case "hello":         return socket.send(JSON.stringify({ state: serverResponse.state, uid: serverResponse.uid, sessionToken: serverResponse.sessionToken }));
-                // Game lifecycle
-                case "success":       broadcast({ type: "gameUpdate",   state: serverResponse.state }); break;
-                case "error":         return socket.send(JSON.stringify({ status: "ko", error: `Error: ${serverResponse.error.kind}`}));
-                case "gameStart":     broadcast({ type: "gameStart",    state: serverResponse.state }); break;
-                case "gameEnd":       broadcast({ type: "gameEnd",      state: serverResponse.state }); break;
+            const serverMessage : ServerMessage = handleClientAction(message.clientAction, user);
 
-                default:              return socket.send(JSON.stringify({ status: "ko", error: ""}));
+            switch (serverMessage.type) {
+                case "hello":       return socket.send(JSON.stringify(serverMessage));
+                // Game lifecycle
+                case "gameUpdate":  broadcast(serverMessage); break;
+                case "error":       return socket.send(JSON.stringify(serverMessage));
+                case "gameStart":   broadcast(serverMessage); break;
+                case "gameEnd":     broadcast(serverMessage); break;
+                default:            return socket.send(JSON.stringify({ status: "ko", error: ""}));
             }
         });
 

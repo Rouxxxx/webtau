@@ -2,6 +2,8 @@ import Fastify, { type FastifyInstance } from "fastify";
 import websocket from "@fastify/websocket";
 import rateLimit from "@fastify/rate-limit";
 import helmet from "@fastify/helmet";
+import wsConnectionRoutes from "./ws/connection.ts";
+import cors from "@fastify/cors";
 
 export async function buildApp(isLogging: boolean = true) : Promise<FastifyInstance> {
     // Import routes after dotenv
@@ -31,8 +33,15 @@ export async function buildApp(isLogging: boolean = true) : Promise<FastifyInsta
         })
     });
 
+    await app.register(cors, {
+        origin: ["http://localhost:5173"],
+        methods: ["GET", "HEAD", "POST", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+    });
+
     await app.register(websocket);
-    await app.register(routes);
+    await app.register(routes, { prefix: "/api" });
+    await app.register(wsConnectionRoutes);
 
     app.setNotFoundHandler(async (_req, reply) => {
         reply.code(404).send({ error: "not_found" });

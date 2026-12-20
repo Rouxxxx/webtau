@@ -1,14 +1,8 @@
-import { gameError, type ClientAction, type CommandResult, type GameAction, type GameError, type GameState, type User } from "@webtau/shared";
+import { gameError, type ClientAction, type CommandResult, type GameAction, type GameState, type ServerMessage, type User } from "@webtau/shared";
 import { getGamestate, submitAction } from "./singleRoom.ts";
 import { randomUUID } from "node:crypto";
 import { createSession } from "./session.ts";
 
-export type ServerResponse =
-    | { readonly type: "hello", state: GameState, uid: string, sessionToken: string | null }
-    | { readonly type: "success", state: GameState }
-    | { readonly type: "error", readonly error: GameError }
-    | { readonly type: "gameStart", state: GameState }
-    | { readonly type: "gameEnd", state: GameState }
 
 function sendCommandToEngine(message: ClientAction, user: User): CommandResult {
     let gameAction : GameAction;
@@ -30,7 +24,7 @@ function sendCommandToEngine(message: ClientAction, user: User): CommandResult {
 }
 
 
-export function createUserIfNull(action: ClientAction, state: GameState, user: User | null) : ServerResponse {
+export function createUserIfNull(action: ClientAction, state: GameState, user: User | null) : ServerMessage {
     if (action.type !== "hello") return { type: "error", error: gameError("malformedRequest")};
     if (action.displayName === "" || action.displayName == null) return { type: "error", error: gameError("malformedRequest")};
 
@@ -42,7 +36,7 @@ export function createUserIfNull(action: ClientAction, state: GameState, user: U
     return { type: "hello", state: state, uid: uid, sessionToken: sessionToken };
 }
 
-export function handleClientAction(action: ClientAction, user: User | null) : ServerResponse {
+export function handleClientAction(action: ClientAction, user: User | null) : ServerMessage {
     const beforeMessageState : GameState | null = getGamestate();
     if (beforeMessageState === null) return { type: "error", error: gameError("thisShouldntHappen") }
 
@@ -57,5 +51,5 @@ export function handleClientAction(action: ClientAction, user: User | null) : Se
 
     if (beforeMessageState.phase === "lobby" && afterMessageState.phase === "playing") return { type: "gameStart",  state: afterMessageState }
     if (beforeMessageState.phase === "playing" && afterMessageState.phase === "ended") return { type: "gameEnd",    state: afterMessageState }
-    return { type: "success", state: afterMessageState};
+    return { type: "gameUpdate", state: afterMessageState};
 }

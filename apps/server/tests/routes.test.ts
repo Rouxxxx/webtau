@@ -5,7 +5,7 @@ dotenv.config({ path: ".env" });
 import { buildApp } from "../src/app.ts";
 import { AddressInfo } from "ws";
 import WebSocket from "ws";
-import { ServerResponse } from "../src/rooms/handleClientMessage.ts";
+import { ServerMessage } from "@webtau/shared";
 
 describe('defaults', () => {
     let app : FastifyInstance;
@@ -13,15 +13,15 @@ describe('defaults', () => {
     afterAll(async () => { await app.close(); });
 
     // / endpoint
-    it('GET /', async () => {
-        const response = await app.inject({method: "GET", url: "/" });
+    it('GET /api', async () => {
+        const response = await app.inject({method: "GET", url: "/api" });
         expect(response.statusCode).toBe(200);
         expect(response.json()).toEqual({ message: "Hello webtau" });
     });
 
     // Healthcheck
     it('GET /health', async () => {
-        const response = await app.inject({method: "GET", url: "/health" });
+        const response = await app.inject({method: "GET", url: "/api/health" });
         expect(response.statusCode).toBe(200);
         expect(response.json()).toEqual({ status: "ok" });
     });
@@ -37,26 +37,26 @@ describe('admin', () => {
     afterAll(async () => { await app.close(); });
 
     it('GET /admin authenticated', async () => {
-        const response = await app.inject({method: "GET", url: "/admin", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
+        const response = await app.inject({method: "GET", url: "/api/admin", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
         expect(response.statusCode).toBe(200);
         expect(response.json()).toEqual({status: "ok", message: "isadmin"});
     });
     it('GET /admin unauthenticated', async () => {
-        const response = await app.inject({method: "GET", url: "/admin" });
+        const response = await app.inject({method: "GET", url: "/api/admin" });
         expect(response.statusCode).toBe(401);
         expect(response.json()).toEqual({status: "ko", error: "unauthorized"});
     });
 
 
     it('POST /admin/room/create authenticated', async () => {
-        const response = await app.inject({method: "POST", url: "/admin/room/create", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
+        const response = await app.inject({method: "POST", url: "/api/admin/room/create", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
         expect(response.statusCode).toBe(201);
 
         const uid: string = response.json().message;
         expect(response.json()).toEqual({status: "ok", message: uid});
     });
     it('POST /admin/room/create unauthenticated', async () => {
-        const response = await app.inject({method: "POST", url: "/admin/room/create" });
+        const response = await app.inject({method: "POST", url: "/api/admin/room/create" });
         expect(response.statusCode).toBe(401);
         expect(response.json()).toEqual({status: "ko", error: "unauthorized"});
     });
@@ -69,17 +69,17 @@ describe('rooms', () => {
     afterAll(async () => { await app.close(); });
 
     it('GET /room not exist', async () => {
-        const response = await app.inject({method: "GET", url: "/room/toto" });
+        const response = await app.inject({method: "GET", url: "/api/room/toto" });
         expect(response.statusCode).toBe(404);
         expect(response.json()).toEqual({status: "ko", error: "Not found"});
     });
     it('GET /room exist', async () => {
-        const createResponse = await app.inject({method: "POST", url: "/admin/room/create", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
+        const createResponse = await app.inject({method: "POST", url: "/api/admin/room/create", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
         expect(createResponse.statusCode).toBe(201);
         const uid: string = createResponse.json().message;
         expect(createResponse.json()).toEqual({status: "ok", message: uid});
 
-        const response = await app.inject({method: "GET", url: `/room/${uid}` });
+        const response = await app.inject({method: "GET", url: `/api/room/${uid}` });
         expect(response.statusCode).toBe(200);
         expect(response.json()).toEqual({status: "ok", message: uid});
     });
@@ -108,7 +108,7 @@ describe('ws', () => {
         expect(statusCode).toBe(404);
     });
     it('ws /ws/roomID room exist', async () => {
-        const createResponse = await app.inject({method: "POST", url: "/admin/room/create", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
+        const createResponse = await app.inject({method: "POST", url: "/api/admin/room/create", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
         expect(createResponse.statusCode).toBe(201);
         const uid: string = createResponse.json().message;
         expect(createResponse.json()).toEqual({status: "ok", message: uid});
@@ -125,7 +125,7 @@ describe('ws', () => {
 
     // If reconnect, server shouldnt send a new user but keep the old one
     it('ws /ws/roomID room exist try reconnect', async () => {
-        const createResponse = await app.inject({method: "POST", url: "/admin/room/create", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
+        const createResponse = await app.inject({method: "POST", url: "/api/admin/room/create", headers: {authorization: `Bearer ${process.env.TEST_ADMIN_TOKEN}`} });
         expect(createResponse.statusCode).toBe(201);
         const roomUID: string = createResponse.json().message;
         expect(createResponse.json()).toEqual({status: "ok", message: roomUID});
@@ -154,9 +154,11 @@ describe('ws', () => {
         }));
 
         let response = await responsePromise;
-        let serverResponse = JSON.parse(response);
-        const uid : string = serverResponse.uid;
-        const sessionToken : string = serverResponse.sessionToken;
+        let serverMessage : ServerMessage = JSON.parse(response);
+        if (serverMessage.type !== "hello") throw Error(`message response not hello`);
+        if (serverMessage.sessionToken == null) throw Error(`sessionToken empty`);
+        const uid : string = serverMessage.uid;
+        const sessionToken : string = serverMessage.sessionToken;
 
         ws.send(JSON.stringify({
             "sessionToken": sessionToken,
@@ -166,10 +168,13 @@ describe('ws', () => {
             }
         }));
         response = await responsePromise;
-        serverResponse = JSON.parse(response);
+        serverMessage = JSON.parse(response);
 
-        const newUID : string = serverResponse.uid;
-        const newSessionToken : string = serverResponse.sessionToken;
+        if (serverMessage.type !== "hello") throw Error(`message response not hello`);
+        if (serverMessage.sessionToken == null) throw Error(`sessionToken empty`);
+
+        const newUID : string = serverMessage.uid;
+        const newSessionToken : string = serverMessage.sessionToken;
 
         expect(sessionToken).toEqual(newSessionToken);
         expect(uid).toEqual(newUID);
