@@ -8,7 +8,7 @@
     "build": "pnpm -r run build",
     "test": "pnpm -r run test",
     "typecheck": "pnpm -r run typecheck",
-    "dev": "pnpm --filter @webtau/server dev & pnpm --filter @webtau/client dev"
+    "dev": "pnpm -r --parallel --reporter=append-only run dev"
   },
   "keywords": [],
   "author": "roux",
