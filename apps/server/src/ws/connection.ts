@@ -44,7 +44,7 @@ function verifyClientMessage(messageObject : unknown) : string | null {
     
     // Check required fields based on action type
     switch (action.type) {
-        case 'hello': return (typeof action.displayName === 'string' && action.displayName.trim() !== '') ? null : "Invalid display name";
+        case 'hello':           return (typeof action.displayName === 'string' && action.displayName.trim() !== '') ? null : "Invalid display name";
         case 'startGame':       return null;
         case 'endGame':         return null;
         case 'leave':           return null;
