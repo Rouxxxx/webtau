@@ -19,7 +19,8 @@ export type GameAction =
     | { kind: "playerConnect" }
     | { kind: "playerDisconnect" }
     | { kind: "spectatorJoin" }
-    | { kind: "spectatorLeave" };
+    | { kind: "spectatorLeave" }
+    | { kind: "switchRole" };
 
 // Check if a move succeeded, or was blocked by game engine
 export type CommandResult =

@@ -1,5 +1,5 @@
 import type { Hand, Card, Player, GameState, Spectator, User, UserID, Deck, Turn, Mutable, Board, GameError, PlayersNullable, Players } from '@webtau/shared';
-import  { compareCards, gameError, HAND_SIZE, isCardSuited, isGameFullPlayers } from '@webtau/shared';
+import  { compareCards, findRole, gameError, HAND_SIZE, isCardSuited, isGameFullPlayers } from '@webtau/shared';
 import { drawCard } from './deck.ts';
 import { canPlaceCard, isBoardFull } from './board.ts';
 
@@ -317,3 +317,18 @@ export function switchTurn(state: GameState) : GameState {
     return {...state, turn: newTurn, tradesThisTurn: 0};
 }
 
+// Switch an user from player <-> spectator
+export function switchUser(state: GameState, user: User) {
+    if (state.phase !== "lobby") throw gameError("gameAlreadyStarted");
+    const role = findRole(user.userId, state);
+    if (role.type === "none") throw gameError("thisShouldntHappen");
+
+    // If players are full, spectator cant switch
+    if (isGameFullPlayers(state) && role.type === "spectator") throw gameError("playersFull");
+    if (role.type === "spectator") {
+        const withoutSpectator = leaveGameSpectator(state, user);
+        return joinGamePlayer(withoutSpectator, user);
+    }
+    const withoutPlayer = leaveGamePlayer(state, user);
+    return joinGameSpectator(withoutPlayer, user);
+}

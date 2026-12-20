@@ -1,6 +1,6 @@
 import { describe, it, expect, } from 'vitest';
-import { Board, compareCards, compareHands, gameError, Spectator, type Card, type GameState, type Hand, type Player, type User } from '@webtau/shared';
-import { isCardInHand, findUser, initPlayer, initSpectator, joinGamePlayer, joinGameSpectator, findCardIndex, insertCardInHand, getPlayer, getPlayerIndex, getPlayerWithIndex, getSpectator, isPlayerTurn, throwIfInGame, switchSpectatorPlayer, leaveGamePlayer, switchPlayerSpectator, disconnectPlayer, reconnectPlayer, canDiscardHand, switchTurn, discardHand } from '../src/user';
+import { Board, ClientRole, compareCards, compareHands, findRole, gameError, Spectator, type Card, type GameState, type Hand, type Player, type User } from '@webtau/shared';
+import { isCardInHand, findUser, initPlayer, initSpectator, joinGamePlayer, joinGameSpectator, findCardIndex, insertCardInHand, getPlayer, getPlayerIndex, getPlayerWithIndex, getSpectator, isPlayerTurn, throwIfInGame, switchSpectatorPlayer, leaveGamePlayer, switchPlayerSpectator, disconnectPlayer, reconnectPlayer, canDiscardHand, switchTurn, discardHand, switchUser } from '../src/user';
 import { endGame, initGame, startGame } from '../src/engine';
 import { switchCard } from '../src/deck';
 
@@ -143,6 +143,23 @@ describe('findUser', () => {
     it('user absent', () => {
         expect(() => findUser(notFound.userId, gameState)).toThrow();
     });
+
+    it('findRole player1', () => {
+        const role : ClientRole = findRole(player1.userId, gameState);
+        expect(role.type).toEqual("player");
+    });
+    it('findRole player2', () => {
+        const role : ClientRole = findRole(player2.userId, gameState);
+        expect(role.type).toEqual("player");
+    });
+    it('findRole spectator', () => {
+        const role : ClientRole = findRole(spectator.userId, gameState);
+        expect(role.type).toEqual("spectator");
+    });
+    it('findRole spectator', () => {
+        const role : ClientRole = findRole(notFound.userId, gameState);
+        expect(role.type).toEqual("none");
+    });
 });
 
 describe('joinGamePlayer', () => {
@@ -172,6 +189,20 @@ describe('joinGamePlayer', () => {
         gameCopy = joinGamePlayer(gameCopy, player1);
         gameCopy = joinGamePlayer(gameCopy, player2);
         expect(() => joinGamePlayer(gameCopy, player3)).toThrow();
+    });
+    it('spectator switch player', () => {
+        let gameCopy : GameState = {...game};
+        gameCopy = joinGameSpectator(gameCopy, player1);
+        gameCopy = switchUser(gameCopy, player1);
+        expect(gameCopy.players.player1).not.toBeNull();
+        expect(gameCopy.spectators).toEqual([]);
+    });
+    it('player switch spectator', () => {
+        let gameCopy : GameState = {...game};
+        gameCopy = joinGamePlayer(gameCopy, player1);
+        gameCopy = switchUser(gameCopy, player1);
+        expect(gameCopy.players.player1).toBeNull();
+        expect(gameCopy.spectators.length).toEqual(1);
     });
 });
 

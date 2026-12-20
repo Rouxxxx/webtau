@@ -1,9 +1,9 @@
 import type { GameState, GameAction, CommandResult, Rng, Turn, Player, Hand, Card, Board, User, Players, Deck } from "@webtau/shared";
-import { assertNever, gameError, isBoardSlotTaken, isCardSuited, isGameError, toIndex } from "@webtau/shared";
+import { assertNever, findRole, gameError, isBoardSlotTaken, isCardSuited, isGameError, toIndex } from "@webtau/shared";
 import { buildDeck, switchCard } from "./deck.ts";
 import { randomInt, seed } from './rng.ts';
 import { calculatePoints, initBoard, isBoardFull, isLegalCardPlace, placeCardBoard } from "./board.ts";
-import { canDiscardHand, canTradeCard, discardCard, discardHand, disconnectPlayer, editPlayer, findCardIndex, getPlayer, getPlayerWithIndex, insertCardInHand, isCardInHand, isPlayerTurn, joinGamePlayer, joinGameSpectator, leaveGamePlayer, leaveGameSpectator, switchTurn } from "./user.ts";
+import { canDiscardHand, canTradeCard, discardCard, discardHand, disconnectPlayer, editPlayer, findCardIndex, getPlayer, getPlayerWithIndex, insertCardInHand, isCardInHand, isPlayerTurn, joinGamePlayer, joinGameSpectator, leaveGamePlayer, leaveGameSpectator, switchTurn, switchUser } from "./user.ts";
 
 // Init the GameState object
 export function initGame() : GameState {
@@ -33,6 +33,7 @@ export function sendCommand(state: GameState, action: GameAction, user: User): C
         case "playerDisconnect":    return sendUserAction(state, action, user);
         case "spectatorJoin":       return sendUserAction(state, action, user);
         case "spectatorLeave":      return sendUserAction(state, action, user);
+        case "switchRole":          return sendUserAction(state, action, user);
 
         default:                    return assertNever(action);
     }
@@ -52,6 +53,11 @@ export function sendLifecycleAction(state: GameState, action: GameAction, user: 
 }
 
 export function sendUserAction(state: GameState, action: GameAction, user: User): CommandResult {
+    // Handle switching roles
+    const role = findRole(user.userId, state);
+    if ((role.type === "player" && action.kind === "spectatorJoin") || ((role.type === "spectator" && action.kind === "playerJoin"))) {
+        action = { kind: "switchRole" };
+    }
     try {
         switch (action.kind) {
             case "playerJoin":          return {ok: true, state: joinGamePlayer(state, user)};
@@ -61,7 +67,8 @@ export function sendUserAction(state: GameState, action: GameAction, user: User)
             case "playerDisconnect":    return {ok: true, state: disconnectPlayer(state, user)};
             case "spectatorJoin":       return {ok: true, state: joinGameSpectator(state, user)};
             case "spectatorLeave":      return {ok: true, state: leaveGameSpectator(state, user)};
-            default:            throw new Error("NonUser action");
+            case "switchRole":          return {ok: true, state: switchUser(state, user)};
+            default:                    throw new Error("NonUser action");
         }
     } catch (error) {
         if (isGameError(error)) return {ok: false, error: error};
