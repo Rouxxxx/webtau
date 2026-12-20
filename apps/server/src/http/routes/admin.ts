@@ -16,7 +16,10 @@ export default async function adminRoutes(app: FastifyInstance) {
     });
 
     // Create a room
-    app.post("/admin/room/create", {preHandler: requireAdmin}, async (req, reply) => {
+    app.post("/admin/room/create", {
+        preHandler: requireAdmin,
+        config: { rateLimit: { max: 5, timeWindow: "1 minute" } }
+    }, async (req, reply) => {
         // Generate room ID
         const uid : string = randomUUID();
         const isCreated : boolean = createRoom(uid);
