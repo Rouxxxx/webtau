@@ -1,7 +1,9 @@
 import Fastify from "fastify";
 import routes from "./http/routes/index.ts";
+import websocket from "@fastify/websocket";
 
 const app = Fastify({logger: true});
+await app.register(websocket);
 await app.register(routes);
 
 app.setNotFoundHandler(async (_req, reply) => {

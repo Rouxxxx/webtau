@@ -21,4 +21,4 @@ export type ClientAction =
     | { readonly type: "discardHand" }
     
 // Messages client send to server
-export type ClientMessage = { readonly token: string | null, clientAction: ClientAction }
+export type ClientMessage = { readonly sessionToken: string | null, clientAction: ClientAction }
