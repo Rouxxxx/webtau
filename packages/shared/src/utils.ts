@@ -1,6 +1,7 @@
 import type { Card, Rank, Slot } from "./cards.ts";
+import type { ClientRole } from "./client.ts";
 import { BOARD_SIZE, type Board, type GameError, type GameState } from "./game.ts";
-import { HAND_SIZE, type Hand } from "./user.ts";
+import { HAND_SIZE, type Hand, type Player, type Spectator, type UserID } from "./user.ts";
 
 type SuitedCard = Extract<Card, { rank: Rank }>;
 export const isCardSuited = (card: Card): card is SuitedCard => 'rank' in card;
@@ -79,4 +80,14 @@ export function isGameError(error: unknown): error is GameError {
     return typeof error === "object"
         && error !== null
         && "kind" in error;
+}
+
+// Find user's role in the game
+export function findRole(userID: UserID, state : GameState) : ClientRole {
+    if (state.players.player1 !== null && state.players.player1.userId === userID) return { type: "player", playerID: 1 };
+    if (state.players.player2 !== null && state.players.player2.userId === userID) return { type: "player", playerID: 2 };
+    for (const spectator of state.spectators) {
+        if (spectator.userId === userID) return { type: "player", playerID: 2 };
+    }
+    return { type: "none" };
 }

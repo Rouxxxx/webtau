@@ -1,5 +1,5 @@
 import type { Card } from "./cards.ts";
-import type { GameState } from "./game.ts";
+import type { GameError, GameState } from "./game.ts";
 
 // Room status server-side
 export type RoomInfo =
@@ -22,3 +22,15 @@ export type ClientAction =
     
 // Messages client send to server
 export type ClientMessage = { readonly sessionToken: string | null, clientAction: ClientAction }
+
+export type ServerMessage =
+    | { readonly type: "hello",         state: GameState, uid: string, sessionToken: string | null }
+    | { readonly type: "gameUpdate",    state: GameState }
+    | { readonly type: "gameStart",     state: GameState }
+    | { readonly type: "gameEnd",       state: GameState }
+    | { readonly type: "error", readonly error: GameError }
+
+export type ClientRole =
+    | { readonly type: "player",     readonly playerID : 1 | 2}
+    | { readonly type: "spectator",}
+    | { readonly type: "none" }
