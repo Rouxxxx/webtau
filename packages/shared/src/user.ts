@@ -1,7 +1,7 @@
 import type { Card } from "./cards.ts";
 
 // User both has an UserID and a name to be displayed for everyone
-export type UserID = number;
+export type UserID = string;
 export type DisplayName = string;
 export interface User { userId: UserID; displayName : DisplayName }
 

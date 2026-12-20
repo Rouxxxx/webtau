@@ -16,6 +16,10 @@ function compareGameStates(state1: GameState, state2: GameState) : boolean {
     return true;
 }
 
+const player1 : User = {userId: "1", displayName: "test"};
+const player2 : User = {userId: "2", displayName: "test"};
+const player3 : User = {userId: "3", displayName: "test"};
+
 describe('gameEngine start', () => {
     it('init game', () => {
         expect(() => initGame()).not.toThrow();
@@ -26,14 +30,14 @@ describe('gameEngine start', () => {
     });
     it('try start 1 player game', () => {
         let gameState : GameState = initGame();
-        const user : User = {userId: 1, displayName: "test"};
+        const user : User = {userId: "1", displayName: "test"};
         gameState = joinGamePlayer(gameState, user);
         expect(() => startGame(gameState, 42)).toThrow();
     });
     it('init normal game', () => {
         let gameState : GameState = initGame();
-        gameState = joinGamePlayer(gameState, {userId: 1, displayName: "test"});
-        gameState = joinGamePlayer(gameState, {userId: 2, displayName: "test2"});
+        gameState = joinGamePlayer(gameState, {userId: "1", displayName: "test"});
+        gameState = joinGamePlayer(gameState, {userId: "2", displayName: "test2"});
         expect(() => gameState = startGame(gameState, 42)).not.toThrow();
         if (gameState.phase !== "playing") throw Error(`games not playing`);
         expect(compareBoards(gameState.board, [null, null, null, null, null, null, null, null, null, null, null, null, null])).toBeTruthy();
@@ -42,8 +46,8 @@ describe('gameEngine start', () => {
         let gameState   : GameState = initGame();
         let gameState2  : GameState;
 
-        gameState = joinGamePlayer(gameState, {userId: 1, displayName: "test"});
-        gameState = joinGamePlayer(gameState, {userId: 2, displayName: "test2"});
+        gameState = joinGamePlayer(gameState, {userId: "1", displayName: "test"});
+        gameState = joinGamePlayer(gameState, {userId: "2", displayName: "test2"});
         gameState2 = {...gameState};
 
         gameState =     startGame(gameState, 42);
@@ -59,8 +63,8 @@ describe('gameEngine start', () => {
         let gameState   : GameState = initGame();
         let gameState2  : GameState;
 
-        gameState = joinGamePlayer(gameState, {userId: 1, displayName: "test"});
-        gameState = joinGamePlayer(gameState, {userId: 2, displayName: "test2"});
+        gameState = joinGamePlayer(gameState, player1);
+        gameState = joinGamePlayer(gameState, player2);
         gameState2 = {...gameState};
 
         gameState = startGame(gameState, 42);
@@ -73,8 +77,8 @@ describe('gameEngine start', () => {
     it('start already started game', () => {
         let gameState   : GameState = initGame();
 
-        gameState = joinGamePlayer(gameState, {userId: 1, displayName: "test"});
-        gameState = joinGamePlayer(gameState, {userId: 2, displayName: "test2"});
+        gameState = joinGamePlayer(gameState, player1);
+        gameState = joinGamePlayer(gameState, player2);
 
         gameState = startGame(gameState, 42);
         expect(() => startGame(gameState, 42)).toThrow();
@@ -82,8 +86,8 @@ describe('gameEngine start', () => {
     it('start already finished game', () => {
         let gameState : GameState = initGame();
 
-        gameState = joinGamePlayer(gameState, {userId: 1, displayName: "test"});
-        gameState = joinGamePlayer(gameState, {userId: 2, displayName: "test2"});
+        gameState = joinGamePlayer(gameState, player1);
+        gameState = joinGamePlayer(gameState, player2);
 
         gameState = startGame(gameState, 42);
         gameState = endGame(gameState);
@@ -95,10 +99,7 @@ describe('gameEngine start', () => {
 describe('gameEngine applyPlay', () => {
     let state : GameState = initGame();
     // When seed 1, first card drawn
-    const cardToPlay : Card = { rank: 13, suit: "moons" }
-    const player1 : User = {userId: 1, displayName: "test"};
-    const player2 : User = {userId: 2, displayName: "test"};
-    const player3 : User = {userId: 3, displayName: "test"};
+    const cardToPlay : Card = { rank: 13, suit: "moons" };
     state = joinGamePlayer(state, player1);
     state = joinGamePlayer(state, player2);
     state = startGame(state, 1);
@@ -166,9 +167,7 @@ describe('gameEngine applyTrade', () => {
     // When seed 1, last card drawns
     const nextCardDeck : Card = { rank: 1, suit: "moons" };
     const nextnextCardDeck : Card = { suit: 'suns', rank: 7 };
-    const player1 : User = {userId: 1, displayName: "test"};
-    const player2 : User = {userId: 2, displayName: "test"};
-    const player3 : User = {userId: 3, displayName: "test"};
+
     state = joinGamePlayer(state, player1);
     state = joinGamePlayer(state, player2);
     state = startGame(state, 1);
@@ -229,10 +228,6 @@ describe('gameEngine applySteal', () => {
     let state : GameState = initGame();
     // When seed 1, first card drawn
     const cardToPlay : Card = { rank: 13, suit: "moons" }
-    // When seed 1, last card drawns
-    const player1 : User = {userId: 1, displayName: "test"};
-    const player2 : User = {userId: 2, displayName: "test"};
-    const player3 : User = {userId: 3, displayName: "test"};
     state = joinGamePlayer(state, player1);
     state = joinGamePlayer(state, player2);
     state = startGame(state, 1);
@@ -288,13 +283,6 @@ describe('gameEngine applySteal', () => {
 describe('gameEngine applyDiscardHand', () => {
     let state : GameState = initGame();
     // When seed 1, first card drawn
-    const cardToPlay : Card = { rank: 13, suit: "moons" }
-    // When seed 1, last card drawns
-    const nextCardDeck : Card = { rank: 1, suit: "moons" };
-    const nextnextCardDeck : Card = { suit: 'suns', rank: 7 };
-    const player1 : User = {userId: 1, displayName: "test"};
-    const player2 : User = {userId: 2, displayName: "test"};
-    const player3 : User = {userId: 3, displayName: "test"};
     state = joinGamePlayer(state, player1);
     state = joinGamePlayer(state, player2);
     state = startGame(state, 1);
@@ -305,7 +293,6 @@ describe('gameEngine applyDiscardHand', () => {
     it('applyDiscardHand OK', () => {
         const nextHand: Hand = [state.deck[state.deck.length - 1], state.deck[state.deck.length - 2], state.deck[state.deck.length - 3], state.deck[state.deck.length - 4]];
         const commandResult : CommandResult = applyDiscardHand(newState, player1);
-        if (!commandResult.ok) console.log(commandResult.error);
         expect(commandResult.ok).toBeTruthy();
         
         if (commandResult.ok) {

@@ -102,7 +102,7 @@ describe('insertCardInHand', () => {
 
 
 describe('initUser', () => {
-    const user : User = {userId: 1, displayName : "test1" }
+    const user : User = {userId: "1", displayName : "test1" }
     it('init player', () => {
         const player : Player = initPlayer(user);
         expect(user.userId).toEqual(player.userId);
@@ -119,10 +119,10 @@ describe('initUser', () => {
 
 
 describe('findUser', () => {
-    const player1 : User = {userId: 1, displayName : "test1" }
-    const player2 : User = {userId: 2, displayName : "test2" }
-    const spectator : User = {userId: 3, displayName : "testspect" }
-    const notFound : User = {userId: 42, displayName : "testNotFound" }
+    const player1 : User = {userId: "1", displayName : "test1" }
+    const player2 : User = {userId: "2", displayName : "test2" }
+    const spectator : User = {userId: "3", displayName : "testspect" }
+    const notFound : User = {userId: "42", displayName : "testNotFound" }
     let gameState : GameState = initGame();
     gameState = joinGamePlayer(gameState, initPlayer(player1));
     gameState = joinGamePlayer(gameState, initPlayer(player2));
@@ -147,10 +147,10 @@ describe('findUser', () => {
 
 describe('joinGamePlayer', () => {
     const game : GameState = initGame();
-    const player1 : Player = initPlayer({userId: 1, displayName : "test1"});
-    const player2 : Player = initPlayer({userId: 2, displayName : "test2"});
-    const player3 : Player = initPlayer({userId: 3, displayName : "test3"});
-    const spectator1 : Player = initPlayer({userId: 3, displayName : "test3"});
+    const player1 : Player = initPlayer({userId: "1", displayName : "test1"});
+    const player2 : Player = initPlayer({userId: "2", displayName : "test2"});
+    const player3 : Player = initPlayer({userId: "3", displayName : "test3"});
+    const spectator1 : Player = initPlayer({userId: "3", displayName : "test3"});
 
     it('user present player1 and player2', () => {
         let gameCopy : GameState = {...game};
@@ -176,14 +176,18 @@ describe('joinGamePlayer', () => {
 });
 
 describe('in game player tests', () => {
-    const user1 : User = {userId: 11, displayName : "test1"};
-    const user2 : User = {userId: 22, displayName : "test2"};
-    const user3 : User = {userId: 3, displayName : "test3"};
-    const user4 : User = {userId: 4, displayName : "test4"};
+    const user1 : User = {userId: "11", displayName : "test1"};
+    const user2 : User = {userId: "22", displayName : "test2"};
+    const user3 : User = {userId: "3", displayName : "test3"};
+    const user4 : User = {userId: "4", displayName : "test4"};
     let game : GameState = initGame();
     game = joinGamePlayer(game, user1);
     game = joinGamePlayer(game, user2);
     game = joinGameSpectator(game, user3);
+
+    it('joinGamePlayer alreadyInGame', () => {
+        expect(() => joinGamePlayer(game, user1)).toThrow()
+    });
     
     it('getPlayer player1', () => {
         if (game.players.player1 === null) throw gameError("playerNotFound");
@@ -323,10 +327,10 @@ describe('in game player tests', () => {
 });
 
 describe('isPlayerTurn', () => {
-    const user1 : User = {userId: 11, displayName : "test1"};
-    const user2 : User = {userId: 22, displayName : "test2"};
-    const user3 : User = {userId: 3, displayName : "test3"};
-    const user4 : User = {userId: 4, displayName : "test4"};
+    const user1 : User = {userId: "1", displayName : "test1"};
+    const user2 : User = {userId: "2", displayName : "test2"};
+    const user3 : User = {userId: "3", displayName : "test3"};
+    const user4 : User = {userId: "4", displayName : "test4"};
     let game : GameState = initGame();
     game = joinGamePlayer(game, user1);
     game = joinGamePlayer(game, user2);
@@ -354,13 +358,13 @@ describe('isPlayerTurn', () => {
 // TODO : add tests
 describe('canDiscardHand', () => {
     it('canDiscardHand true', () => {
-        let player : Player = initPlayer({userId: 1, "displayName": "test1"});
+        let player : Player = initPlayer({userId: "1", "displayName": "test1"});
         player = {...player, hand: [{ suit: "moons", rank: 1 }, { suit: "moons", rank: 2 }, { suit: "blooms", rank: 1 }, { suit: "cores", rank: 1 }]};
         const board: Board = [{ suit: "suns", rank: 1 }, { suit: "suns", rank: 2 }, null, null, null, null, null, null, null, null, null, null, null];
         expect(canDiscardHand(player, board)).toBeTruthy();
     });
     it('canDiscardHand false', () => {
-        let player : Player = initPlayer({userId: 1, "displayName": "test1"});
+        let player : Player = initPlayer({userId: "1", "displayName": "test1"});
         player = {...player, hand: [{ suit: "moons", rank: 1 }, { suit: "moons", rank: 2 }, { suit: "blooms", rank: 1 }, { suit: "cores", rank: 1 }]};
         const board: Board = [null, { suit: "suns", rank: 2 }, null, null, null, null, null, null, null, null, null, null, null];
         expect(canDiscardHand(player, board)).toBeFalsy();
@@ -368,8 +372,8 @@ describe('canDiscardHand', () => {
 });
 
 describe('switchTurn', () => {
-    const player1 : User = {userId: 1, displayName : "test1" }
-    const player2 : User = {userId: 2, displayName : "test2" }
+    const player1 : User = {userId: "1", displayName : "test1" }
+    const player2 : User = {userId: "2", displayName : "test2" }
     let game : GameState = initGame();
     game = joinGamePlayer(game, initPlayer(player1));
     game = joinGamePlayer(game, initPlayer(player2));
@@ -408,8 +412,8 @@ describe('switchTurn', () => {
 describe('gameEngine game moves', () => {
     it('draw cards', () => {
         let gameState : GameState = initGame();
-        const player1 : User = {userId: 1, displayName: "test"};
-        const player2 : User = {userId: 2, displayName: "test"};
+        const player1 : User = {userId: "1", displayName: "test"};
+        const player2 : User = {userId: "2", displayName: "test"};
 
         gameState = joinGamePlayer(gameState, player1);
         gameState = joinGamePlayer(gameState, player2);
@@ -430,8 +434,8 @@ describe('gameEngine game moves', () => {
     });
     it('switch cards', () => {
         let gameState : GameState = initGame();
-        const player1 : User = {userId: 1, displayName: "test"};
-        const player2 : User = {userId: 2, displayName: "test"};
+        const player1 : User = {userId: "1", displayName: "test"};
+        const player2 : User = {userId: "2", displayName: "test"};
 
         gameState = joinGamePlayer(gameState, player1);
         gameState = joinGamePlayer(gameState, player2);
