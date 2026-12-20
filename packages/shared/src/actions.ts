@@ -1,6 +1,5 @@
 import type { Card } from "./cards.ts";
 import type { GameState, GameError } from "./game.ts";
-import type { User } from "./user.ts";
 
 // All available actions in the game
 // PLAY : put a card on the board
@@ -15,12 +14,12 @@ export type GameAction =
     | { kind: "trade"; card: Card }
     | { kind: "discardHand" }
     | { kind: "stealJoker";  card: Card }
-    | { kind: "playerJoin";  user: User }
-    | { kind: "playerLeave";  user: User }
-    | { kind: "playerConnect";  user: User }
-    | { kind: "playerDisconnect";  user: User }
-    | { kind: "spectatorJoin";  user: User }
-    | { kind: "spectatorLeave";  user: User };
+    | { kind: "playerJoin" }
+    | { kind: "playerLeave" }
+    | { kind: "playerConnect" }
+    | { kind: "playerDisconnect" }
+    | { kind: "spectatorJoin" }
+    | { kind: "spectatorLeave" };
 
 // Check if a move succeeded, or was blocked by game engine
 export type CommandResult =
