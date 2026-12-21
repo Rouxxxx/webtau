@@ -1,7 +1,7 @@
 import { describe, it, expect, } from 'vitest';
 import type { Card, Board, Slot } from '@webtau/shared';
-import { gameError } from '@webtau/shared';
-import { isLegalCardPlace, canPlaceCard, placeCardBoard, initBoard, compareBoards, isBoardFull, calculatePoints, getCardLeft, getCardRight } from '../src/board';
+import { calculatePoints, gameError, getCardLeft, getCardRight } from '@webtau/shared';
+import { isLegalCardPlace, canPlaceCard, placeCardBoard, initBoard, compareBoards, isBoardFull } from '../src/board';
 
 const joker : Card = { suit : "suns" };
 const suit1 : Card = { suit : "blooms", rank : 1 };

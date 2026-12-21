@@ -1,8 +1,8 @@
 import type { GameState, GameAction, CommandResult, Rng, Turn, Player, Hand, Card, Board, User, Players, Deck } from "@webtau/shared";
-import { assertNever, canTradeCard, findCardIndex, findRole, gameError, isBoardSlotTaken, isCardSuited, isGameError, toIndex } from "@webtau/shared";
+import { assertNever, calculatePoints, canTradeCard, findCardIndex, findRole, gameError, isBoardSlotTaken, isCardSuited, isGameError, toIndex } from "@webtau/shared";
 import { buildDeck, switchCard } from "./deck.ts";
 import { randomInt, seed } from './rng.ts';
-import { calculatePoints, initBoard, isBoardFull, isLegalCardPlace, placeCardBoard } from "./board.ts";
+import { initBoard, isBoardFull, isLegalCardPlace, placeCardBoard } from "./board.ts";
 import { canDiscardHand, discardCard, discardHand, disconnectPlayer, editPlayer, getPlayer, getPlayerWithIndex, insertCardInHand, isCardInHand, isPlayerTurn, joinGamePlayer, joinGameSpectator, leaveGamePlayer, leaveGameSpectator, switchTurn, switchUser } from "./user.ts";
 
 // Init the GameState object
