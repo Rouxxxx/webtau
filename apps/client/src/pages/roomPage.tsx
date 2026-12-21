@@ -71,6 +71,9 @@ export function RoomPage({ roomID } : { roomID: string | null }) {
 
     if (state == null) return <p>Waiting for game...</p>;
     if (userId === null) return;
-    return <p>OK CONNECTED</p>
 
+    switch (state.phase) {
+        case "lobby":     return <LobbyView     state={state} role={role} sendMessage={sendMessage}/>;
+        case "playing":   return <GameView      state={state} role={role} sendMessage={sendMessage} userId={userId}/>;
+    }
 }
