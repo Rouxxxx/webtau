@@ -1,12 +1,18 @@
 import { useDroppable } from "@dnd-kit/core";
-import { cardImages } from "../assets/cardsImages.ts";
 
-export function DiscardPile({ index } : { index: number }) {
+export function DiscardPile({ index, disabled, locked } : { index: number, disabled: boolean, locked: boolean }) {
     const { isOver, setNodeRef } = useDroppable({id: index});
 
+    const className = [
+        "discard-area",
+        isOver && !locked ? "drag-over" : "",
+        locked ? "locked" : "",
+    ].filter(Boolean).join(" ");
+
     return (
-        <div ref={setNodeRef} className={`discard-pile ${isOver ? "drag-over" : ""}`}>
-            <img src={cardImages["s13"]} className="card"/>
+        <div ref={setNodeRef} hidden={disabled} className={className}>
+            Drag and Drop to Discard a<br/>
+            Card to Draw
         </div>
     );
 }

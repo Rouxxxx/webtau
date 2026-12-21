@@ -41,6 +41,13 @@ export function useRoom(roomID: string | null) {
 
         ws.onopen = () => {
             setStatus("open");
+            if (ws.readyState !== WebSocket.OPEN) return;
+
+            const roomId : string | null = localStorage.getItem("roomId");
+            if (roomId === null || roomId !== roomID) return;
+            const sessionToken : string | null = localStorage.getItem("sessionToken");
+            if (sessionToken === null || sessionToken === "") return;
+            setSessionToken(sessionToken);
         };
 
         ws.onmessage = (event: MessageEvent) => {
@@ -55,7 +62,16 @@ export function useRoom(roomID: string | null) {
             console.log(message);
 
             switch (message.type) {
-                case "hello":   setJoinStatus("joined"); setUserId(message.uid); setSessionToken(message.sessionToken); break;
+                case "hello":  
+                    setJoinStatus("joined");
+                    setUserId(message.uid);
+                    if (message.sessionToken !== null) {
+                        setSessionToken(message.sessionToken);
+                        localStorage.setItem("sessionToken", message.sessionToken);
+                    }
+                    localStorage.setItem("roomId", roomID!); 
+                    break;
+
                 case "error":   return;//setJoinStatus("rejected"); return;
                 default:        break;
             }

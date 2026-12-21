@@ -8,8 +8,9 @@ const API_URL = "http://localhost:3001";
 
 export function RoomPage({ roomID } : { roomID: string | null }) {
     const [roomStatus, setRoomStatus] = useState<"checking" | "available" | "unavailable" | "error">("checking");
-    const [displayName, setDisplayName] = useState("");
+    const [displayName, setDisplayName] = useState(() => localStorage.getItem("displayName") ?? "");
     const [connecting, setConnecting] = useState(false);
+    
     const sentRequest = useRef(false);
 
     // Check room exists
@@ -29,9 +30,14 @@ export function RoomPage({ roomID } : { roomID: string | null }) {
             }
         }
         checkRoom();
+        if (!connecting) {
+            const roomId : string | null = localStorage.getItem("roomId");
+            const sessionToken : string | null = localStorage.getItem("sessionToken");
+            if (roomId !== null && roomId === roomID && sessionToken !== null && sessionToken !== "") setConnecting(true);
+        }
         return () => controller.abort();
     }, [roomID]);
-
+    
     // Connect after the user clicks Join
     const { status, state, userId, role, rejected, sendMessage } = useRoom(connecting ? roomID : null);
 
@@ -39,15 +45,17 @@ export function RoomPage({ roomID } : { roomID: string | null }) {
     useEffect(() => {
         if (status !== "open" || !connecting || sentRequest.current) return;
         sentRequest.current = true;
-        sendMessage({ type: "hello", displayName: displayName });
+        sendMessage({ type: "hello", displayName: displayName.trim() });
     }, [status, connecting, displayName, sendMessage]);
 
     function handleJoin() {
         if (!displayName.trim() || !roomID) return;
-
+        localStorage.setItem("displayName", displayName.trim());
         sentRequest.current = false;
         setConnecting(true);
     }
+
+    
 
     // Room validation
     if (roomStatus === "checking")      return <p>Checking room...</p>;
@@ -72,8 +80,21 @@ export function RoomPage({ roomID } : { roomID: string | null }) {
     if (state == null) return <p>Waiting for game...</p>;
     if (userId === null) return;
 
+    let renderDiv;
+
+
     switch (state.phase) {
-        case "lobby":     return <LobbyView     state={state} role={role} sendMessage={sendMessage}/>;
-        case "playing":   return <GameView      state={state} role={role} sendMessage={sendMessage} userId={userId}/>;
+        case "lobby":     renderDiv = <LobbyView     state={state} role={role} sendMessage={sendMessage}/>; break;
+        case "playing":   renderDiv = <GameView      state={state} role={role} sendMessage={sendMessage} userId={userId}/>; break;
     }
+    return (
+        <div className="game-viewport">
+            
+            <div className="game-root">
+                <div className="game-background" />
+                
+                {renderDiv}
+            </div>
+        </div>
+    )
 }

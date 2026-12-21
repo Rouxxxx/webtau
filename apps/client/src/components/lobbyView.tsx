@@ -15,10 +15,10 @@ export function LobbyView({ state, role, sendMessage }: { state: LobbyState, rol
     const canStartGame : boolean = (isFirstslotTaken && isSecondslotTaken);
 
     return (
-        <div>
-            <h2>Game lobby</h2>
+        <div className="lobby-view">
+            <h2 className="lobby-title">Game lobby</h2>
             {/* Player slots */}
-            <h3>Players</h3>
+            <h3 className="lobby-players">Players</h3>
                 <div key={1}>
                     <h4>Player {1}</h4>
                     {(player1 !== null) ? ( <p> {player1.displayName} {" — "} {player1.isConnected ? "Connected" : "Disconnected"} </p>) :
@@ -31,7 +31,7 @@ export function LobbyView({ state, role, sendMessage }: { state: LobbyState, rol
                 </div>
 
             {/* Spectators */}
-            <h3>Spectators ({state.spectators.length})</h3>
+            <h3 className="lobby-spectators">Spectators ({state.spectators.length})</h3>
 
             {state.spectators.length === 0 ? (<p>No spectators</p>) : 
             (
@@ -41,8 +41,8 @@ export function LobbyView({ state, role, sendMessage }: { state: LobbyState, rol
             )}
 
             {/* Membership controls */}
-            <h3>Your options</h3>
-            <div>
+            <h3 className="lobby-options">Your options</h3>
+            <div className="lobby-options">
                 {canJoinPlayers &&          <button onClick={() => sendMessage({ type: "playerJoin" })}>    Join as player </button>}
                 {canJoinSpectators &&       <button onClick={() => sendMessage({ type: "spectatorJoin" })}> Join as spectator </button>}
                 {(role.type !== "none") &&  <button onClick={() => sendMessage({ type: "leave" })}>         Leave room </button>}
