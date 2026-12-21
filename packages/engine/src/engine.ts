@@ -1,9 +1,9 @@
 import type { GameState, GameAction, CommandResult, Rng, Turn, Player, Hand, Card, Board, User, Players, Deck } from "@webtau/shared";
-import { assertNever, findRole, gameError, isBoardSlotTaken, isCardSuited, isGameError, toIndex } from "@webtau/shared";
+import { assertNever, canTradeCard, findCardIndex, findRole, gameError, isBoardSlotTaken, isCardSuited, isGameError, toIndex } from "@webtau/shared";
 import { buildDeck, switchCard } from "./deck.ts";
 import { randomInt, seed } from './rng.ts';
 import { calculatePoints, initBoard, isBoardFull, isLegalCardPlace, placeCardBoard } from "./board.ts";
-import { canDiscardHand, canTradeCard, discardCard, discardHand, disconnectPlayer, editPlayer, findCardIndex, getPlayer, getPlayerWithIndex, insertCardInHand, isCardInHand, isPlayerTurn, joinGamePlayer, joinGameSpectator, leaveGamePlayer, leaveGameSpectator, switchTurn, switchUser } from "./user.ts";
+import { canDiscardHand, discardCard, discardHand, disconnectPlayer, editPlayer, getPlayer, getPlayerWithIndex, insertCardInHand, isCardInHand, isPlayerTurn, joinGamePlayer, joinGameSpectator, leaveGamePlayer, leaveGameSpectator, switchTurn, switchUser } from "./user.ts";
 
 // Init the GameState object
 export function initGame() : GameState {
@@ -116,15 +116,16 @@ export function applyPlayerAction(state: GameState, action: GameAction, user: Us
     // Get player info
     const player = getPlayer(user, state);
 
+    // Throws if not player turn
+    const isTurn : boolean = isPlayerTurn(user, state);
+    if (!isTurn) return {ok: false, error: gameError("notPlayerTurn")};
+
     // If user plays a card, check they actually own it
     if ('card' in action) {
         const isInHand : boolean = isCardInHand(action.card, player.hand);
         if (!isInHand) throw gameError("cardNotInHand");
     }
 
-    // Throws if not player turn
-    const isTurn : boolean = isPlayerTurn(user, state);
-    if (!isTurn) return {ok: false, error: gameError("notPlayerTurn")};
     
     switch (action.kind) {
         // Place card on the board
