@@ -1,5 +1,5 @@
 
-import { findRole, type ClientAction, type ClientMessage, type ClientRole, type GameState, type ServerMessage } from "@webtau/shared";
+import { findRole, type ClientAction, type ClientMessage, type ClientRole, type PublicGameState, type ServerMessage } from "@webtau/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const API_URL = "ws://localhost:3001";
@@ -13,15 +13,15 @@ export function useRoom(roomID: string | null) {
 
     const [status, setStatus] = useState<ConnectionStatus>("closed");
     const [joinStatus, setJoinStatus] = useState<JoinStatus>("pending");
-    const [uid, setUID] = useState<string | null>(null);
+    const [userId, setUserId] = useState<string | null>(null);
     const [sessionToken, setSessionToken] = useState<string | null>(null);
 
-    const [state, setState] = useState<GameState | null>(null);
+    const [state, setState] = useState<PublicGameState | null>(null);
     const [role, setRole] = useState<ClientRole>({type: "none"});
 
     useEffect(() => {
-        if (uid !== null && state !== null) setRole(findRole(uid, state));
-    }, [uid, state]);
+        if (userId !== null && state !== null) setRole(findRole(userId, state));
+    }, [userId, state]);
 
     // Connect to the room
     useEffect(() => {
@@ -55,8 +55,8 @@ export function useRoom(roomID: string | null) {
             console.log(message);
 
             switch (message.type) {
-                case "hello":   setJoinStatus("joined"); setUID(message.uid); setSessionToken(message.sessionToken); break;
-                case "error":   setJoinStatus("rejected");      return;
+                case "hello":   setJoinStatus("joined"); setUserId(message.uid); setSessionToken(message.sessionToken); break;
+                case "error":   return;//setJoinStatus("rejected"); return;
                 default:        break;
             }
 
@@ -97,9 +97,10 @@ export function useRoom(roomID: string | null) {
             return false;
         }
         const message: ClientMessage = {sessionToken: sessionToken, clientAction: action}
+        console.log(action);
         ws.send(JSON.stringify(message));
         return true;
     }, [sessionToken]);
 
-    return { status, joinStatus, state, role, rejected: joinStatus === "rejected", sendMessage };
+    return { status, joinStatus, userId, state, role, rejected: joinStatus === "rejected", sendMessage };
 }

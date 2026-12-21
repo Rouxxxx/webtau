@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRoom } from "../rooms/room.ts";
+import { LobbyView } from "../components/lobbyView.tsx";
+import { GameView } from "../components/gameView.tsx";
 
 const API_URL = "http://localhost:3001";
 
@@ -31,9 +33,7 @@ export function RoomPage({ roomID } : { roomID: string | null }) {
     }, [roomID]);
 
     // Connect after the user clicks Join
-    const { status, state, role, rejected, sendMessage } = useRoom(
-        connecting ? roomID : null
-    );
+    const { status, state, userId, role, rejected, sendMessage } = useRoom(connecting ? roomID : null);
 
     // Send displayName to the server - join game
     useEffect(() => {
@@ -69,23 +69,8 @@ export function RoomPage({ roomID } : { roomID: string | null }) {
     if (status !== "open") return <p>Connecting...</p>;
     if (rejected) return <p>Connection rejected</p>;
 
-    if (state === null) return <p>Waiting for game...</p>;
+    if (state == null) return <p>Waiting for game...</p>;
+    if (userId === null) return;
     return <p>OK CONNECTED</p>
 
-    // Your existing game UI goes here
-    /*switch (state.phase) {
-        case "lobby":
-            return (
-                <LobbyView
-                    role={role}
-                    onStart={() => send({ type: "start" })}
-                />
-            );
-
-        case "playing":
-            return <GameView game={state} />;
-
-        case "ended":
-            return <EndedView game={state} />;
-    }*/
 }

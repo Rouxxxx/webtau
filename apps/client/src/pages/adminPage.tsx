@@ -12,7 +12,6 @@ export function AdminPage() {
         });
         if (!res.ok) return setError(`HTTP ${res.status}`);   // 401 = bad token
         const response = await res.json();
-        console.log(response);
         setRoomUrl(`${window.location.origin}/room/${response.message}`);
     }
 
