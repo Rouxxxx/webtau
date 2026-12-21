@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import { AdminPage } from "./pages/adminPage.tsx";
 import { RoomPage } from "./pages/roomPage.tsx";
 import { HomePage } from "./pages/homePage.tsx";
+import './index.css';
 
 function App() {
     return (

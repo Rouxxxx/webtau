@@ -1,0 +1,56 @@
+.game-table {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 50px;
+    width: 100%;
+    padding: 30px;
+}
+
+.opponent-hand,
+.player-hand {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    max-width: 1200px;
+}
+
+
+.board-slot {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 6px;
+}
+
+.card {
+    object-fit: contain;
+    user-select: none;
+    width: 100px;
+    height: auto;
+}
+
+.draggable {
+    cursor: grab;
+    touch-action: none;
+}
+
+.draggable:active {
+    cursor: grabbing;
+}
+
+.board-slot {
+    border: 2px dashed #64748b;
+    background: #1e293b;
+}
+
+.board-slot.drag-over {
+    border-color: #22c55e;
+    background: #334155;
+}
