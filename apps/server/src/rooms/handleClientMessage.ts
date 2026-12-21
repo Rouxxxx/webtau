@@ -27,10 +27,11 @@ function sendCommandToEngine(message: ClientAction, user: User): CommandResult {
 
 export function createUserIfNull(action: ClientAction, state: PublicGameState, user: User | null) : ServerMessage {
     if (action.type !== "hello") return { type: "error", error: gameError("malformedRequest")};
-    if (action.displayName === "" || action.displayName == null) return { type: "error", error: gameError("malformedRequest")};
-
+    
     // User reconnects to app
     if (user !== null) return { type: "hello", state: state, uid: user.userId, sessionToken: null };
+
+    if (action.displayName === "" || action.displayName == null) return { type: "error", error: gameError("malformedRequest")};
 
     const uid : string = randomUUID();
     const sessionToken : string = createSession(uid, action.displayName);
