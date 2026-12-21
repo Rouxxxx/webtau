@@ -1,9 +1,9 @@
 import { describe, it, expect, } from 'vitest';
-import { type Deck, type Rng, type Card, type GameState, gameError, compareCards, compareHands, Hand, HAND_SIZE, Player, Board } from '@webtau/shared';
+import { type Deck, type Rng, type Card, type GameState, gameError, compareCards, compareHands, Hand, HAND_SIZE, Player, Board, canTradeCard } from '@webtau/shared';
 import { seed } from '../src/rng';
 import { initDeck, drawCard, shuffleDeck, compareDecks, buildDeck, switchCard } from '../src/deck';
 import { initGame, startGame } from '../src/engine';
-import { canDiscardHand, canTradeCard, discardCard, initPlayer, joinGamePlayer } from '../src/user';
+import { canDiscardHand, discardCard, initPlayer, joinGamePlayer } from '../src/user';
 
 const deck : Deck = initDeck();
 const deckOrdered: Deck = [
@@ -110,8 +110,8 @@ describe('deck state', () => {
 describe('switchCard', () => {
     // Create dummydeck with ordered cards to test
     let gameState : GameState = initGame();
-    gameState = joinGamePlayer(gameState, {userId: 1, displayName: "test"});
-    gameState = joinGamePlayer(gameState, {userId: 2, displayName: "test2"});
+    gameState = joinGamePlayer(gameState, {userId: "1", displayName: "test"});
+    gameState = joinGamePlayer(gameState, {userId: "2", displayName: "test2"});
     gameState = startGame(gameState, 1);
     if (gameState.phase !== "playing") throw gameError("gameNotPlaying");
     const player1 = gameState.players.player1;

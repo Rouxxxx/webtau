@@ -1,7 +1,8 @@
-import { gameError, type ClientAction, type CommandResult, type GameAction, type GameState, type ServerMessage, type User } from "@webtau/shared";
+import { gameError, toPublicGameState, type ClientAction, type CommandResult, type GameAction, type GameState, type PublicGameState, type ServerMessage, type User } from "@webtau/shared";
 import { getGamestate, submitAction } from "./singleRoom.ts";
 import { randomUUID } from "node:crypto";
 import { createSession } from "./session.ts";
+
 
 
 function sendCommandToEngine(message: ClientAction, user: User): CommandResult {
@@ -24,7 +25,7 @@ function sendCommandToEngine(message: ClientAction, user: User): CommandResult {
 }
 
 
-export function createUserIfNull(action: ClientAction, state: GameState, user: User | null) : ServerMessage {
+export function createUserIfNull(action: ClientAction, state: PublicGameState, user: User | null) : ServerMessage {
     if (action.type !== "hello") return { type: "error", error: gameError("malformedRequest")};
     if (action.displayName === "" || action.displayName == null) return { type: "error", error: gameError("malformedRequest")};
 
@@ -40,7 +41,7 @@ export function handleClientAction(action: ClientAction, user: User | null) : Se
     const beforeMessageState : GameState | null = getGamestate();
     if (beforeMessageState === null) return { type: "error", error: gameError("thisShouldntHappen") }
 
-    if (action.type === "hello") return createUserIfNull(action, beforeMessageState, user);
+    if (action.type === "hello") return createUserIfNull(action, toPublicGameState(beforeMessageState), user);
 
     // User cannot be null if not hello request
     if (user == null) return { type: "error", error: gameError("userNotExist") };
@@ -48,8 +49,9 @@ export function handleClientAction(action: ClientAction, user: User | null) : Se
     const commandResult: CommandResult = sendCommandToEngine(action, user);
     if (!commandResult.ok) return { type: "error", error: commandResult.error }
     const afterMessageState : GameState = commandResult.state;
+    const publicState = toPublicGameState(afterMessageState);
 
-    if (beforeMessageState.phase === "lobby" && afterMessageState.phase === "playing") return { type: "gameStart",  state: afterMessageState }
-    if (beforeMessageState.phase === "playing" && afterMessageState.phase === "ended") return { type: "gameEnd",    state: afterMessageState }
-    return { type: "gameUpdate", state: afterMessageState};
+    if (beforeMessageState.phase === "lobby" && afterMessageState.phase === "playing") return { type: "gameStart",  state: publicState }
+    if (beforeMessageState.phase === "playing" && afterMessageState.phase === "ended") return { type: "gameEnd",    state: publicState }
+    return { type: "gameUpdate", state: publicState};
 }

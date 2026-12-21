@@ -23,11 +23,13 @@ export type ClientAction =
 // Messages client send to server
 export type ClientMessage = { readonly sessionToken: string | null, clientAction: ClientAction }
 
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+export type PublicGameState = DistributiveOmit<GameState, "deck" | "gameSeed">;
 export type ServerMessage =
-    | { readonly type: "hello",         state: GameState, uid: string, sessionToken: string | null }
-    | { readonly type: "gameUpdate",    state: GameState }
-    | { readonly type: "gameStart",     state: GameState }
-    | { readonly type: "gameEnd",       state: GameState }
+    | { readonly type: "hello",         state: PublicGameState, uid: string, sessionToken: string | null }
+    | { readonly type: "gameUpdate",    state: PublicGameState }
+    | { readonly type: "gameStart",     state: PublicGameState }
+    | { readonly type: "gameEnd",       state: PublicGameState }
     | { readonly type: "error", readonly error: GameError }
 
 export type ClientRole =

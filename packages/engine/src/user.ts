@@ -1,17 +1,8 @@
-import type { Hand, Card, Player, GameState, Spectator, User, UserID, Deck, Turn, Mutable, Board, GameError, PlayersNullable, Players } from '@webtau/shared';
-import  { compareCards, findRole, gameError, HAND_SIZE, isCardSuited, isGameFullPlayers } from '@webtau/shared';
+import type { Hand, Card, Player, GameState, Spectator, User, UserID, Deck, Turn, Mutable, Board, GameError, PlayersNullable, Players, PublicGameState } from '@webtau/shared';
+import  { findCardIndex, findRole, gameError, HAND_SIZE, isCardSuited, isGameFullPlayers } from '@webtau/shared';
 import { drawCard } from './deck.ts';
 import { canPlaceCard, isBoardFull } from './board.ts';
 
-// Find card index in hand
-export function findCardIndex(card: Card, hand: Hand) : number {
-    if (hand === null) throw gameError("emptyHandAccess");
-    for (let index = 0; index < HAND_SIZE; index++) {
-        const handCard : Card = hand[index]!;
-        if (compareCards(card, handCard)) return index;
-    }
-    return -1;
-}
 // Check if player owns the card they're trying to use
 export function isCardInHand(card: Card, hand: Hand) : boolean {
     if (hand === null) throw gameError("emptyHandAccess");
@@ -66,14 +57,18 @@ export function initSpectator(user: User) : Spectator {
 }
 
 // Find current player
-export function getPlayer(user: User, state: GameState) : Player {
-    if (state.players.player1 !== null && state.players.player1.userId === user.userId) {
+export function getPlayerFromId(userId: string, state: PublicGameState) : Player {
+    if (state.players.player1 !== null && state.players.player1.userId === userId) {
         return state.players.player1;
     }
-    if (state.players.player2 !== null && state.players.player2.userId === user.userId) {
+    if (state.players.player2 !== null && state.players.player2.userId === userId) {
         return state.players.player2;
     }
     throw gameError("playerNotFound");
+}
+// Find current player
+export function getPlayer(user: User, state: GameState) : Player {
+    return getPlayerFromId(user.userId, state);
 }
 // Find current player index
 export function getPlayerIndex(user: User, state: GameState) : number {
@@ -106,18 +101,20 @@ export function getSpectator(user: User, state: GameState) : [number, Spectator]
 
 
 // Check if player trying to play is allowed
-export function isPlayerTurn(user: User, state: GameState) : boolean {
+export function isPlayerTurnId(userId: string, state: PublicGameState) : boolean {
     if (state.phase !== "playing") throw gameError("gameNotPlaying");
     
-    let playerFound : boolean = true;
-    try { getPlayer(user, state) } 
-    catch (error) { playerFound = false }
-    if (!playerFound) throw gameError("playerNotFound");
+    getPlayerFromId(userId, state)
 
     const turn : Turn = state.turn;
-    if (turn === "player1" && state.players.player1.userId === user.userId) return true;
-    if (turn === "player2" && state.players.player2.userId === user.userId) return true;
+    if (turn === "player1" && state.players.player1.userId === userId) return true;
+    if (turn === "player2" && state.players.player2.userId === userId) return true;
     return false;
+}
+
+// Check if player trying to play is allowed
+export function isPlayerTurn(user: User, state: GameState) : boolean {
+    return isPlayerTurnId(user.userId, state);
 }
 
 // Throws in error if an user already in game tries to join
@@ -281,16 +278,6 @@ export function discardCard(card: Card, hand: Hand, deck: Deck) : [Hand, Deck] {
     const newHand : Hand = insertCardInHand(newCard, index, hand);
 
     return [newHand, newDeck];
-}
-
-
-// Everytime a card is traded, new card is placed at end of hand
-// To check if the card was traded this turn, we just check how "deep" it is in the end
-// 1 trade: no last card, 2 trades: no 2 last cards, etc
-export function canTradeCard(player : Player, indexToPlay: number, tradesThisTurn: number) : boolean {
-    const maxIndex : number = (HAND_SIZE - 1) - tradesThisTurn;
-    if (indexToPlay > maxIndex) return false;
-    return player.score > 0;
 }
 
 // Player must be able to place 0 cards to discard hand
