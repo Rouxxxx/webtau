@@ -1,7 +1,7 @@
-import type { Card, Rank, Slot } from "./cards.ts";
-import type { ClientRole } from "./client.ts";
+import type { Card, Rank, Slot, Suit } from "./cards.ts";
+import type { ClientRole, PublicGameState } from "./client.ts";
 import { BOARD_SIZE, type Board, type GameError, type GameState } from "./game.ts";
-import { HAND_SIZE, type Hand, type UserID } from "./user.ts";
+import { HAND_SIZE, type Hand, type Player, type UserID } from "./user.ts";
 
 type SuitedCard = Extract<Card, { rank: Rank }>;
 export const isCardSuited = (card: Card): card is SuitedCard => 'rank' in card;
@@ -83,11 +83,70 @@ export function isGameError(error: unknown): error is GameError {
 }
 
 // Find user's role in the game
-export function findRole(userID: UserID, state : GameState) : ClientRole {
+export function findRole(userID: UserID, state : PublicGameState) : ClientRole {
     if (state.players.player1 !== null && state.players.player1.userId === userID) return { type: "player", playerID: 1 };
     if (state.players.player2 !== null && state.players.player2.userId === userID) return { type: "player", playerID: 2 };
     for (const spectator of state.spectators) {
         if (spectator.userId === userID) return { type: "spectator" };
     }
     return { type: "none" };
+}
+
+export function toPublicGameState(state: GameState): PublicGameState {
+    if (state.phase === "lobby") return state;
+    const { deck, gameSeed, ...publicState } = state;
+    return publicState;
+}
+
+export function getCardId(card: Card) : string {
+    let str = "";
+    if (isCardSuited(card)) str = card.rank + str;
+    switch (card.suit) {
+        case "suns": str    = "s" + str; break;
+        case "moons": str   = "m" + str; break;
+        case "blooms": str  = "b" + str; break;
+        case "cores": str   = "c" + str; break;
+    }
+    return str;
+}
+
+export function getCardFromId(id: string) : Card {
+    if (id === null || id === "") throw gameError("cardNotInHand");
+    const suitstr = id[0];
+    let suit : Suit;
+
+    switch(suitstr) {
+        case "s": suit = "suns";    break;
+        case "m": suit = "moons";   break;
+        case "b": suit = "blooms";  break;
+        case "c": suit = "cores";   break;
+        default:                    throw gameError("cardNotInHand");
+    }
+
+    if (id.length === 1) return { suit };
+
+    const rank : number = Number(id.slice(1));
+    if (!Number.isInteger(rank)) throw gameError("cardNotInHand");
+    return { suit: suit, rank: rank as Rank };
+}
+
+
+// Find card index in hand
+export function findCardIndex(card: Card, hand: Hand) : number {
+    if (hand === null) throw gameError("emptyHandAccess");
+    for (let index = 0; index < HAND_SIZE; index++) {
+        const handCard : Card = hand[index]!;
+        if (compareCards(card, handCard)) return index;
+    }
+    return -1;
+}
+
+
+// Everytime a card is traded, new card is placed at end of hand
+// To check if the card was traded this turn, we just check how "deep" it is in the end
+// 1 trade: no last card, 2 trades: no 2 last cards, etc
+export function canTradeCard(player : Player, indexToPlay: number, tradesThisTurn: number) : boolean {
+    const maxIndex : number = (HAND_SIZE - 1) - tradesThisTurn;
+    if (indexToPlay > maxIndex) return false;
+    return player.score > 0;
 }
