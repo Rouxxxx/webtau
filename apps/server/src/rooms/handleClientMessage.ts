@@ -2,7 +2,7 @@ import { gameError, toPublicGameState, type ClientAction, type CommandResult, ty
 import { getGamestate, submitAction } from "./singleRoom.ts";
 import { randomUUID } from "node:crypto";
 import { createSession } from "./session.ts";
-
+import type { WebSocket } from "ws";
 
 
 function sendCommandToEngine(message: ClientAction, user: User): CommandResult {
@@ -25,16 +25,18 @@ function sendCommandToEngine(message: ClientAction, user: User): CommandResult {
 }
 
 
-export function createUserIfNull(action: ClientAction, state: PublicGameState, user: User | null) : ServerMessage {
+export function createUserIfNull(action: ClientAction, state: PublicGameState, user: User | null, socket: WebSocket) : ServerMessage {
     if (action.type !== "hello") return { type: "error", error: gameError("malformedRequest")};
     
     // User reconnects to app
     if (user !== null) return { type: "hello", state: state, uid: user.userId, sessionToken: null };
 
+    // Empty displayName on first connection
     if (action.displayName === "" || action.displayName == null) return { type: "error", error: gameError("malformedRequest")};
 
+    // Create new user
     const uid : string = randomUUID();
-    const sessionToken : string = createSession(uid, action.displayName);
+    const sessionToken : string = createSession(uid, action.displayName, socket);
 
     // Add new user to spectators
     const newUser : User = {userId: uid, displayName: action.displayName}
@@ -45,11 +47,11 @@ export function createUserIfNull(action: ClientAction, state: PublicGameState, u
     return { type: "hello", state: result.state, uid: uid, sessionToken: sessionToken };
 }
 
-export function handleClientAction(action: ClientAction, user: User | null) : ServerMessage {
+export function handleClientAction(action: ClientAction, user: User | null, socket: WebSocket) : ServerMessage {
     const beforeMessageState : GameState | null = getGamestate();
     if (beforeMessageState === null) return { type: "error", error: gameError("thisShouldntHappen") }
 
-    if (action.type === "hello") return createUserIfNull(action, toPublicGameState(beforeMessageState), user);
+    if (action.type === "hello") return createUserIfNull(action, toPublicGameState(beforeMessageState), user, socket);
 
     // User cannot be null if not hello request
     if (user == null) return { type: "error", error: gameError("userNotExist") };

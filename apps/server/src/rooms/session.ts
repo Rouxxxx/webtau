@@ -1,19 +1,29 @@
 import type { User } from "@webtau/shared";
 import { randomBytes } from "node:crypto";
+import type { WebSocket } from "ws";
 
-const sessions = new Map<string, User>();
+// TODO : add a way to log who's admin
+type Session = { user: User; socket: WebSocket; isAdmin: boolean};
+const sessions = new Map<string, Session>();
 
 // Add session from map
-export function createSession(uid: string, displayName: string) : string {
-    const sessionToken = randomBytes(24).toString("hex")
-    sessions.set(sessionToken, { userId: uid, displayName: displayName });
+export function createSession(uid: string, displayName: string, socket: WebSocket) : string {
+    const sessionToken = randomBytes(24).toString("hex");
+    const user : User = { userId: uid, displayName: displayName }
+    sessions.set(sessionToken, { user: user, socket: socket, isAdmin: false });
     return sessionToken;
 }
 
 // Fetch userUID from token
-export function resolveSession(sessionToken: string | null): User | null {
+export function resolveSessionUser(sessionToken: string | null): User | null {
     if (sessionToken === null) return null;
-    const session : User | undefined = sessions.get(sessionToken);
+    const session : Session | undefined = sessions.get(sessionToken);
+    return (!session) ? null : session.user;
+}
+// Fetch session from token
+export function resolveSession(sessionToken: string | null): Session | null {
+    if (sessionToken === null) return null;
+    const session : Session | undefined = sessions.get(sessionToken);
     return (!session) ? null : session;
 }
 // Remove session from map

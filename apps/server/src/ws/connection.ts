@@ -1,8 +1,8 @@
 import type { ClientAction, ClientMessage, User, ServerMessage } from "@webtau/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import  WebSocket from "ws";
+import WebSocket from "ws";
 import { handleClientAction } from "../rooms/handleClientMessage.ts";
-import { resolveSession } from "../rooms/session.ts";
+import { resolveSessionUser } from "../rooms/session.ts";
 import { checkRoomID } from "../rooms/singleRoom.ts";
 
 const clients = new Set<WebSocket>();
@@ -23,6 +23,14 @@ function broadcast(message: object) {
         if (client.readyState === WebSocket.OPEN) client.send(data)
     });
 }
+function broadcastAllButOne(message: object, socket: WebSocket) {
+    const data = JSON.stringify(message);
+
+    clients.forEach((client) => {
+        if (client.readyState === WebSocket.OPEN && client !== socket) client.send(data)
+    });
+}
+
 
 // Before processing the message, validate the structure:
 function verifyClientMessage(messageObject : unknown) : string | null {
@@ -93,17 +101,18 @@ export default async function wsConnectionRoutes(app: FastifyInstance) {
                 return socket.send(JSON.stringify({ status: "ko", error: "Wrong JSON format" }));
             }
 
-            const user : User | null = resolveSession(message.sessionToken);
-            const serverMessage : ServerMessage = handleClientAction(message.clientAction, user);
+            const user : User | null = resolveSessionUser(message.sessionToken);
+            const serverMessage : ServerMessage = handleClientAction(message.clientAction, user, socket);
 
             switch (serverMessage.type) {
                 case "hello":
-                    // TODO : add ways to broadcast to all but one client
+                    // User only gets the hello
+                    // Everyone else gets gameUpdate
                     socket.send(JSON.stringify(serverMessage));
                     const updateMessage : ServerMessage = {type: "gameUpdate", state: serverMessage.state};
-                    broadcast(updateMessage);
+                    broadcastAllButOne(updateMessage, socket);
                     break;
-                    
+
                 // Game lifecycle
                 case "gameUpdate":  broadcast(serverMessage); break;
                 case "error":       return socket.send(JSON.stringify(serverMessage));
