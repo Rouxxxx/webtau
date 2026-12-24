@@ -97,7 +97,13 @@ export default async function wsConnectionRoutes(app: FastifyInstance) {
             const serverMessage : ServerMessage = handleClientAction(message.clientAction, user);
 
             switch (serverMessage.type) {
-                case "hello":       return socket.send(JSON.stringify(serverMessage));
+                case "hello":
+                    // TODO : add ways to broadcast to all but one client
+                    socket.send(JSON.stringify(serverMessage));
+                    const updateMessage : ServerMessage = {type: "gameUpdate", state: serverMessage.state};
+                    broadcast(updateMessage);
+                    break;
+                    
                 // Game lifecycle
                 case "gameUpdate":  broadcast(serverMessage); break;
                 case "error":       return socket.send(JSON.stringify(serverMessage));

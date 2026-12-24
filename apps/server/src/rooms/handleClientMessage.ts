@@ -35,7 +35,14 @@ export function createUserIfNull(action: ClientAction, state: PublicGameState, u
 
     const uid : string = randomUUID();
     const sessionToken : string = createSession(uid, action.displayName);
-    return { type: "hello", state: state, uid: uid, sessionToken: sessionToken };
+
+    // Add new user to spectators
+    const newUser : User = {userId: uid, displayName: action.displayName}
+    const result : CommandResult = submitAction({ kind: "spectatorJoin" }, newUser);
+    // TODO : fix game error name
+    if (!result.ok) return { type: "error", error: gameError("userNotExist") };
+
+    return { type: "hello", state: result.state, uid: uid, sessionToken: sessionToken };
 }
 
 export function handleClientAction(action: ClientAction, user: User | null) : ServerMessage {
