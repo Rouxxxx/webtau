@@ -16,6 +16,12 @@ function addClient(socket: WebSocket) {
         socket.close(1000, "Client removed");
     }
 }
+export function removeAllWSClients() {
+    clients.forEach(socket => {
+        if (socket.readyState === WebSocket.OPEN) socket.close(1000, "Client removed");
+    });
+    clients.clear();
+}
 function broadcast(message: object) {
     const data = JSON.stringify(message);
 

@@ -1,5 +1,8 @@
 import { initGame, sendCommand, startGame } from "@webtau/engine"; // whatever your engine exports
 import { type GameAction, type User, type CommandResult, type RoomInfo, type GameState, gameError, isGameError } from "@webtau/shared";
+import { dropAllSessions, getSessions, type LogSession } from "./session.ts";
+import { removeAllWSClients } from "../ws/connection.ts";
+
 
 let roomInfo : RoomInfo = { phase: "empty" }
 
@@ -9,8 +12,11 @@ export function checkRoomID(uid: string) : boolean {
 }
 // Initializes the room
 export function createRoom(uid: string) : boolean {
-    if (roomInfo.phase === "playing" && roomInfo.state.phase === "playing") return false;
-    // TODO : kick all ws
+    // Log current room
+    logRoom();
+    // kick all users and close all ws
+    dropAllSessions();
+    removeAllWSClients();
     roomInfo = {phase: "playing", uid: uid, state: initGame()};
     return true
 }
@@ -52,4 +58,16 @@ export function getGamestate() : GameState | null {
 export function setGamestate(state: GameState) {
     if (roomInfo.phase === "empty") return;
     roomInfo.state = {...state};
+}
+
+export function logRoom() {
+    if (roomInfo.phase === "empty") {
+        console.log(JSON.stringify(roomInfo))
+        return;
+    }
+    const sessions : LogSession[] = getSessions();
+    const state : GameState = roomInfo.state;
+    const uid : string = roomInfo.uid;
+    const roomStr : string = JSON.stringify({phase: roomInfo.phase, uid: uid, state: state, sessions: sessions})
+    console.log(roomStr);
 }

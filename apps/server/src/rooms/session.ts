@@ -3,7 +3,8 @@ import { randomBytes } from "node:crypto";
 import type { WebSocket } from "ws";
 
 // TODO : add a way to log who's admin
-type Session = { user: User; socket: WebSocket; isAdmin: boolean};
+export type Session = { user: User; socket: WebSocket | null; isAdmin: boolean};
+export type LogSession = Omit<Session, "socket"> & { sessionToken: string };
 const sessions = new Map<string, Session>();
 
 // Add session from map
@@ -12,6 +13,16 @@ export function createSession(uid: string, displayName: string, socket: WebSocke
     const user : User = { userId: uid, displayName: displayName }
     sessions.set(sessionToken, { user: user, socket: socket, isAdmin: false });
     return sessionToken;
+}
+export function addSession(sessionToken: string, uid: string, displayName: string, isAdmin: boolean) {
+    const user : User = { userId: uid, displayName: displayName }
+    sessions.set(sessionToken, { user: user, socket: null, isAdmin: isAdmin });
+}
+export function setSessionSocket(sessionToken: string, socket: WebSocket) {
+    if (sessionToken === "") return;
+    const session : Session | undefined = sessions.get(sessionToken);
+    if (session == null) return;
+    session.socket = socket;
 }
 
 // Fetch userUID from token
@@ -29,4 +40,14 @@ export function resolveSession(sessionToken: string | null): Session | null {
 // Remove session from map
 export function dropSession(sessionToken: string): void {
     sessions.delete(sessionToken);
+}
+export function dropAllSessions(): void {
+    sessions.clear();
+}
+
+export function getSessions(): LogSession[] {
+    return Array.from(sessions.entries(), ([sessionToken, { socket, ...session }]) => ({
+        sessionToken,
+        ...session
+    }));
 }
