@@ -25,7 +25,16 @@ export function setSessionSocket(sessionToken: string, socket: WebSocket) {
     session.socket = socket;
 }
 
-// Fetch userUID from token
+// Fetch user from socket
+export function resolveSessionFromSocket(socket: WebSocket): [string, Session | null] {
+    for (const [key, session] of sessions.entries()) {
+        if (session.socket === socket) return [key, session];
+    }
+
+    return ["", null];
+}
+
+// Fetch user from token
 export function resolveSessionUser(sessionToken: string | null): User | null {
     if (sessionToken === null) return null;
     const session : Session | undefined = sessions.get(sessionToken);

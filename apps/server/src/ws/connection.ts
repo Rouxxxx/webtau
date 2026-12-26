@@ -1,9 +1,9 @@
-import type { ClientAction, ClientMessage, User, ServerMessage } from "@webtau/shared";
+import type { ClientAction, ClientMessage, User, ServerMessage, ClientRole } from "@webtau/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import WebSocket from "ws";
 import { handleClientAction } from "../rooms/handleClientMessage.ts";
-import { resolveSessionUser } from "../rooms/session.ts";
-import { checkRoomID } from "../rooms/singleRoom.ts";
+import { dropSession, resolveSessionFromSocket, resolveSessionUser, type Session } from "../rooms/session.ts";
+import { checkRoomID, getUserRole } from "../rooms/singleRoom.ts";
 
 const clients = new Set<WebSocket>();
 
@@ -38,6 +38,17 @@ function broadcastAllButOne(message: object, socket: WebSocket) {
 }
 
 
+function extractClientMessage(messageStr : string): ClientMessage | string {
+    // Validate the structure
+    if (messageStr === "") return "Empty message";
+    const messageObject: unknown = JSON.parse(messageStr);
+    const messageError : string | null = verifyClientMessage(messageObject);
+    if (messageError !== null) {
+        return messageError
+    }
+    return messageObject as ClientMessage;
+
+}
 // Before processing the message, validate the structure:
 function verifyClientMessage(messageObject : unknown) : string | null {
     if (messageObject == null || typeof messageObject !== 'object' || Array.isArray(messageObject)) {
@@ -92,16 +103,10 @@ export default async function wsConnectionRoutes(app: FastifyInstance) {
         socket.on("message", (raw: Buffer) => {
             let message : ClientMessage;
             try {
-                const rawMessage = raw.toString().trim();
-                if (!rawMessage) return socket.send(JSON.stringify({status: "ko", error: "Empty message"}));
-
-                // Validate the structure
-                const messageObject: unknown = JSON.parse(rawMessage);
-                const messageError : string | null = verifyClientMessage(messageObject);
-                if (messageError !== null) { 
-                    return socket.send(JSON.stringify({status: "ko", error: messageError}))
-                }
-                message = messageObject as ClientMessage;
+                const rawMessage : string = raw.toString().trim();
+                const extractedMessage : ClientMessage | string = extractClientMessage(rawMessage);
+                if (typeof extractedMessage === "string") return socket.send(JSON.stringify({status: "ko", error: extractedMessage}));
+                message = extractedMessage;
 
             } catch (error) {
                 return socket.send(JSON.stringify({ status: "ko", error: "Wrong JSON format" }));
@@ -128,6 +133,20 @@ export default async function wsConnectionRoutes(app: FastifyInstance) {
             }
         });
 
-        socket.on("close", () => {removeClient(socket)});
+        socket.on("close", () => {
+            // Remove client from tracked websockets
+            removeClient(socket);
+            const [sessionToken, session] : [string, Session | null] = resolveSessionFromSocket(socket);
+            if (session === null) return;
+
+            // Apply leave in game state
+            const action : ClientAction = { type: "leave" };
+            const userRole : ClientRole = getUserRole(session.user);
+            const serverMessage : ServerMessage = handleClientAction(action, session.user, socket);
+            if (serverMessage.type !== "error") broadcastAllButOne({type: "gameUpdate", state: serverMessage.state}, socket);
+
+            // Remove user from session map only if theyre not players (to handle reconnection)
+            if (userRole.type !== "player") dropSession(sessionToken);
+        });
     });
 }

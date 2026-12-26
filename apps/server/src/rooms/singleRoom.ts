@@ -1,5 +1,5 @@
 import { initGame, sendCommand, startGame } from "@webtau/engine"; // whatever your engine exports
-import { type GameAction, type User, type CommandResult, type RoomInfo, type GameState, gameError, isGameError } from "@webtau/shared";
+import { type GameAction, type User, type CommandResult, type RoomInfo, type GameState, gameError, isGameError, type ClientRole, findRole } from "@webtau/shared";
 import { dropAllSessions, getSessions, type LogSession } from "./session.ts";
 import { removeAllWSClients } from "../ws/connection.ts";
 
@@ -70,4 +70,9 @@ export function logRoom() {
     const uid : string = roomInfo.uid;
     const roomStr : string = JSON.stringify({phase: roomInfo.phase, uid: uid, state: state, sessions: sessions})
     console.log(roomStr);
+}
+
+export function getUserRole(user: User) : ClientRole {
+    if (roomInfo.phase === "empty") return { type: "none" }
+    return findRole(user.userId, roomInfo.state);
 }
