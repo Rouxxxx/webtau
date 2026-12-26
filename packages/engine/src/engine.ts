@@ -3,7 +3,7 @@ import { assertNever, calculatePoints, canTradeCard, findCardIndex, findRole, ga
 import { buildDeck, switchCard } from "./deck.ts";
 import { randomInt, seed } from './rng.ts';
 import { initBoard, isBoardFull, isLegalCardPlace, placeCardBoard } from "./board.ts";
-import { canDiscardHand, discardCard, discardHand, disconnectPlayer, editPlayer, getPlayer, getPlayerWithIndex, insertCardInHand, isCardInHand, isPlayerTurn, joinGamePlayer, joinGameSpectator, leaveGamePlayer, leaveGameSpectator, switchTurn, switchUser } from "./user.ts";
+import { canDiscardHand, discardCard, discardHand, disconnectPlayer, editPlayer, getPlayer, getPlayerWithIndex, insertCardInHand, isCardInHand, isPlayerTurn, joinGamePlayer, joinGameSpectator, leaveGamePlayer, leaveGameSpectator, reconnectPlayer, switchTurn, switchUser } from "./user.ts";
 
 // Init the GameState object
 export function initGame() : GameState {
@@ -62,8 +62,7 @@ export function sendUserAction(state: GameState, action: GameAction, user: User)
         switch (action.kind) {
             case "playerJoin":          return {ok: true, state: joinGamePlayer(state, user)};
             case "playerLeave":         return {ok: true, state: leaveGamePlayer(state, user)};
-            // TODO : ADD CONNECT PLAYER
-            case "playerConnect":       return {ok: true, state: state};
+            case "playerConnect":       return {ok: true, state: reconnectPlayer(state, user)};
             case "playerDisconnect":    return {ok: true, state: disconnectPlayer(state, user)};
             case "spectatorJoin":       return {ok: true, state: joinGameSpectator(state, user)};
             case "spectatorLeave":      return {ok: true, state: leaveGameSpectator(state, user)};
