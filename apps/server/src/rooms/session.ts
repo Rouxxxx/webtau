@@ -8,10 +8,10 @@ export type LogSession = Omit<Session, "socket"> & { sessionToken: string };
 const sessions = new Map<string, Session>();
 
 // Add session from map
-export function createSession(uid: string, displayName: string, socket: WebSocket) : string {
+export function createSession(uid: string, displayName: string, socket: WebSocket, isAdmin: boolean = false) : string {
     const sessionToken = randomBytes(24).toString("hex");
     const user : User = { userId: uid, displayName: displayName }
-    sessions.set(sessionToken, { user: user, socket: socket, isAdmin: false });
+    sessions.set(sessionToken, { user: user, socket: socket, isAdmin: isAdmin });
     return sessionToken;
 }
 export function addSession(sessionToken: string, uid: string, displayName: string, isAdmin: boolean) {

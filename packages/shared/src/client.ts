@@ -9,7 +9,7 @@ export type RoomInfo =
 
 // Actions client can send to server
 export type ClientAction =
-    | { readonly type: "hello", readonly displayName: string }
+    | { readonly type: "hello", readonly displayName: string, readonly adminToken: string | null }
     | { readonly type: "startGame" }
     | { readonly type: "endGame" }
     | { readonly type: "leave" }

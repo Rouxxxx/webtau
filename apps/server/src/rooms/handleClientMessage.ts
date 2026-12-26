@@ -3,6 +3,7 @@ import { getGamestate, submitAction } from "./singleRoom.ts";
 import { randomUUID } from "node:crypto";
 import { createSession } from "./session.ts";
 import type { WebSocket } from "ws";
+import { config } from "../config.ts";
 
 
 function sendCommandToEngine(message: ClientAction, user: User, clientRole: ClientRole, isGameLobby: boolean): CommandResult {
@@ -47,7 +48,9 @@ export function createUserIfNull(action: ClientAction, state: PublicGameState, u
 
         // Create new user
         uid = randomUUID();
-        sessionToken = createSession(uid, action.displayName, socket);
+        const adminToken : string | null = action.adminToken;
+        const isAdmin : boolean = (adminToken != null && adminToken !== "" && config.adminTokens.has(adminToken));
+        sessionToken = createSession(uid, action.displayName, socket, isAdmin);
 
         // Join new user as spectator
         const newUser : User = {userId: uid, displayName: action.displayName}

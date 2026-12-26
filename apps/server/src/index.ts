@@ -1,8 +1,9 @@
 import type { FastifyInstance } from "fastify";
 
 import dotenv from "dotenv";
-import { buildApp } from "./app.ts";
 dotenv.config({ path: ".env" });
+
+const { buildApp } = await import("./app.ts");
 
 const start = async () => {
     const app : FastifyInstance = await buildApp();
