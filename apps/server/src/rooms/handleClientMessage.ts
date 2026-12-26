@@ -1,7 +1,7 @@
 import { findRole, gameError, toPublicGameState, type ClientAction, type ClientRole, type CommandResult, type GameAction, type GameState, type PublicGameState, type ServerMessage, type User } from "@webtau/shared";
 import { getGamestate, submitAction } from "./singleRoom.ts";
 import { randomUUID } from "node:crypto";
-import { createSession } from "./session.ts";
+import { createSession, resolveSessionUserFromUserId, type Session } from "./session.ts";
 import type { WebSocket } from "ws";
 import { config } from "../config.ts";
 
@@ -34,11 +34,14 @@ export function createUserIfNull(action: ClientAction, state: PublicGameState, u
     let sessionToken : string | null = null;
     let uid : string;
     let commandResult : CommandResult;
+    let isAdmin : boolean = false;
     // User reconnects to app
     if (user !== null) {
         uid = user.userId
         const userRole : ClientRole = findRole(user.userId, state);
         const action : ClientAction = (userRole.type === "player") ? { type: "playerJoin" } : { type: "spectatorJoin" };
+        const session : Session | null = resolveSessionUserFromUserId(user.userId);
+        isAdmin = (session !== null && session.isAdmin)
         commandResult = sendCommandToEngine(action, user, userRole, state.phase === "lobby");
     }
     // First connection to app
@@ -49,7 +52,7 @@ export function createUserIfNull(action: ClientAction, state: PublicGameState, u
         // Create new user
         uid = randomUUID();
         const adminToken : string | null = action.adminToken;
-        const isAdmin : boolean = (adminToken != null && adminToken !== "" && config.adminTokens.has(adminToken));
+        isAdmin = (adminToken != null && adminToken !== "" && config.adminTokens.has(adminToken));
         sessionToken = createSession(uid, action.displayName, socket, isAdmin);
 
         // Join new user as spectator
@@ -58,7 +61,7 @@ export function createUserIfNull(action: ClientAction, state: PublicGameState, u
     }
 
     if (!commandResult.ok) return { type: "error", error: commandResult.error };
-    return { type: "hello", state: commandResult.state, uid: uid, sessionToken: sessionToken };
+    return { type: "hello", state: commandResult.state, uid: uid, sessionToken: sessionToken, isAdmin: isAdmin };
 }
 
 export function handleClientAction(action: ClientAction, user: User | null, socket: WebSocket) : ServerMessage {

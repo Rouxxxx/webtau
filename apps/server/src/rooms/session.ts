@@ -34,6 +34,12 @@ export function resolveSessionFromSocket(socket: WebSocket): [string, Session | 
     return ["", null];
 }
 
+export function resolveSessionUserFromUserId(userId: string): Session | null {
+    for (const session of sessions.values()) {
+        if (session.user.userId === userId) return session;
+    }
+    return null;
+}
 // Fetch user from token
 export function resolveSessionUser(sessionToken: string | null): User | null {
     if (sessionToken === null) return null;
