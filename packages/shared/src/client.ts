@@ -26,7 +26,7 @@ export type ClientMessage = { readonly sessionToken: string | null, clientAction
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 export type PublicGameState = DistributiveOmit<GameState, "deck" | "gameSeed">;
 export type ServerMessage =
-    | { readonly type: "hello",         state: PublicGameState, uid: string, sessionToken: string | null }
+    | { readonly type: "hello",         state: PublicGameState, uid: string, sessionToken: string | null, isAdmin: boolean }
     | { readonly type: "gameUpdate",    state: PublicGameState }
     | { readonly type: "gameStart",     state: PublicGameState }
     | { readonly type: "gameEnd",       state: PublicGameState }
